@@ -120,7 +120,11 @@ async function render({data,source,canvasFactory}={}){
  const extent=[cx-width/2,cx+width/2,cy-height/2,cy+height/2];
  const px=p=>[map.x+(p[0]-extent[0])/width*map.w,map.y+(extent[3]-p[1])/height*map.h];
  ctx.save();ctx.beginPath();ctx.rect(map.x,map.y,map.w,map.h);ctx.clip();ctx.fillStyle='#f3f5f2';ctx.fillRect(map.x,map.y,map.w,map.h);
- const bg=t.relieve.extent,a=px([bg[0],bg[3]]),b=px([bg[1],bg[2]]);ctx.drawImage(sello,W*.80,H*.012,W*.165,W*.165*251/537);
+ const bg=t.relieve.extent,a=px([bg[0],bg[3]]),b=px([bg[1],bg[2]]);
+ctx.drawImage(sello,W*.785,H*.008,W*.19,W*.19*251/537);
+
+text(ctx,'Dirección de Gestión de',W*.88,H*.104,25,{align:'center',maxWidth:W*.21});
+text(ctx,'Riego, Drenaje y Dragado',W*.88,H*.117,25,{align:'center',maxWidth:W*.21});
  ctx.save();if(scope==='losrios'){ctx.beginPath();geometryPath(ctx,t.losrios,px);ctx.clip('evenodd');}
  rain(ctx,img,data.bounds,px);ctx.restore();
  for(const f of t.cantones)strokeGeom(ctx,f.geometry,px,'#697f77',.8);
