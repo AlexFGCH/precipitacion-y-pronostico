@@ -201,7 +201,31 @@ document.getElementById('reset').addEventListener(
 );
  function estadoPDIR(d){return (d.intervalos===24?'Completo':'Parcial')+' · '+d.intervalos+'/24 horas';}
  function periodoPDIR(d){return d.inicio.slice(0,16).replace('T',' ')+' → '+d.fin.slice(0,16).replace('T',' ')+' Ecuador · '+estadoPDIR(d);}
- function periodText(d){if(d.producto==='ecmwf')return d.inicio.slice(0,16).replace('T',' ')+' → '+d.fin.slice(0,16).replace('T',' ')+' Ecuador · Inicialización: '+d.inicializacion.replace('T',' ').replace('.000Z',' UTC');if(d.producto==='pdir'||d.fuente?.startsWith('PDIR-Now'))return periodoPDIR(d);if(d.tipo==='pronostico')return 'Fecha del servicio: '+d.fecha_servicio.replace('T',' ').replace('.000Z',' UTC')+' · Inicialización: '+d.inicializacion.replace('T',' ').replace('.000Z',' UTC')+' · '+d.convencion_temporal;return d.fecha_producto?'Día '+d.fecha_producto+' · '+d.estado_producto+' · etiqueta diaria UTC; no corresponde a 07h00–07h00 Ecuador':d.inicio.slice(0,10)+' 07h00 a '+d.fin.slice(0,10)+' 07h00 Ecuador · '+d.intervalos+' intervalos completos';}
+ function periodText(d){
+  if(d.producto==='ecmwf')
+    return d.inicio.slice(0,16).replace('T',' ')+' → '+d.fin.slice(0,16).replace('T',' ')+' Ecuador · Inicialización: '+d.inicializacion.replace('T',' ').replace('.000Z',' UTC');
+
+  if(d.producto==='pdir'||d.fuente?.startsWith('PDIR-Now'))
+    return periodoPDIR(d);
+
+  if(d.tipo==='pronostico')
+    return 'Fecha del servicio: '+d.fecha_servicio.replace('T',' ').replace('.000Z',' UTC')+' · Inicialización: '+d.inicializacion.replace('T',' ').replace('.000Z',' UTC')+' · '+d.convencion_temporal;
+
+  if(d.fecha_producto){
+    const fecha=String(d.fecha_producto).slice(0,10);
+    const fin=new Date(fecha+'T00:00:00Z');
+    const inicio=new Date(fin.getTime()-86400000);
+    const formato=f=>f.toLocaleDateString('es-EC',{
+      timeZone:'UTC',
+      day:'2-digit',
+      month:'2-digit',
+      year:'numeric'
+    });
+    return formato(inicio)+' 19h00 → '+formato(fin)+' 19h00 · Ecuador · '+(d.estado_producto||'');
+  }
+
+  return d.inicio.slice(0,10)+' 07h00 a '+d.fin.slice(0,10)+' 07h00 Ecuador · '+d.intervalos+' intervalos completos';
+}
  function hoverText(p,data,source){
   const name='<strong>'+esc(p.canton)+'</strong>';
   if(!data||data.tipo==='pronostico'||!['imerg','pdir','chirps'].includes(source))return name;
