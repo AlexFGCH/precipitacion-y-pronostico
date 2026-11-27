@@ -158,7 +158,7 @@ async function render({data,source,canvasFactory}={}){
  if(source==='pdir')sourceText+=' · '+(data.intervalos===24?'Período completo: 24 horas':'Período parcial: '+data.intervalos+'/24 horas');
  text(ctx,'Fuente: '+sourceText+'.',W*.035,H*.944,29,{color:MUTED,maxWidth:W*.60});
  text(ctx,'Proyección: WGS 84 / UTM 17S · Fondo de relieve: Esri, USGS, NOAA.',W*.035,H*.967,28,{color:MUTED,maxWidth:W*.60});
- ctx.drawImage(sello,W*.665,H*.932,140,140);
+ ctx.drawImage(sello,W*.80,H*.025,W*.165,W*.165*118/292);;
  text(ctx,'Prefectura de Los Ríos',W*.965,H*.938,33,{bold:true,align:'right',maxWidth:W*.25});
  text(ctx,'Dirección de Gestión de Riego, Drenaje y Dragado',W*.965,H*.958,26,{align:'right',maxWidth:W*.25});
  text(ctx,'Elaborado por Ing. Agr. Alex Guamán',W*.965,H*.978,27,{align:'right',maxWidth:W*.25});
