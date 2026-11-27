@@ -105,7 +105,7 @@ async function render({data,source,canvasFactory}={}){
  if(!data||data.unidad!=='mm'||!['imerg','pdir','chirps','wrf','ecmwf'].includes(source))throw Error('Selecciona un producto disponible.');
  if(!Array.isArray(data.bounds)||!data.imagen)throw Error('El producto no tiene imagen cartográfica.');
  const pred=forecast(data,source);await fonts();const t=await territory();
- const [back,img,sello]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||'')),image('assets/sello-prefectura.png')]);
+ const [back,img,sello]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||'')),image('assets/prefectura-los-rios.jpeg')]);
  const canvas=canvasFactory?canvasFactory(W,H):document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
  ctx.fillStyle='white';ctx.fillRect(0,0,W,H);
  const model=source==='wrf'?'WRF - INAMHI':'ECMWF IFS';
