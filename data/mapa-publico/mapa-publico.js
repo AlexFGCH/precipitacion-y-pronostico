@@ -162,8 +162,6 @@ ctx.drawImage(sello,W*.80,H*.008,W*.19,W*.19*sello.height/sello.width);
  text(ctx,'Proyección: WGS 84 / UTM 17S · Fondo de relieve: Esri, USGS, NOAA.',W*.035,H*.967,28,{color:MUTED,maxWidth:W*.60});
  ctx.drawImage(sello,W*.785,H*.008,W*.19,W*.19*sello.height/sello.width);
 
-text(ctx,'Dirección de Gestión de',W*.88,H*.104,25,{align:'center',maxWidth:W*.21});
-text(ctx,'Riego, Drenaje y Dragado',W*.88,H*.117,25,{align:'center',maxWidth:W*.21});
   text(ctx,'Elaborado por Ing. Agr. Alex Guamán',W*.965,H*.978,27,{align:'right',maxWidth:W*.25});
  return canvas;
 }
