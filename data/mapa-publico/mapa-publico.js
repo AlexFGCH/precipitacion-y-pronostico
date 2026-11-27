@@ -105,7 +105,7 @@ async function render({data,source,canvasFactory}={}){
  if(!data||data.unidad!=='mm'||!['imerg','pdir','chirps','wrf','ecmwf'].includes(source))throw Error('Selecciona un producto disponible.');
  if(!Array.isArray(data.bounds)||!data.imagen)throw Error('El producto no tiene imagen cartográfica.');
  const pred=forecast(data,source);await fonts();const t=await territory();
- const [back,img,sello]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||'')),image('assets/prefectura-los-rios.jpeg')]);
+ const [back,img,sello]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||'')),image('assets/prefectura-mapa.png')]);
  const canvas=canvasFactory?canvasFactory(W,H):document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
  ctx.fillStyle='white';ctx.fillRect(0,0,W,H);
  const model=source==='wrf'?'WRF - INAMHI':'ECMWF IFS';
@@ -120,7 +120,7 @@ async function render({data,source,canvasFactory}={}){
  const extent=[cx-width/2,cx+width/2,cy-height/2,cy+height/2];
  const px=p=>[map.x+(p[0]-extent[0])/width*map.w,map.y+(extent[3]-p[1])/height*map.h];
  ctx.save();ctx.beginPath();ctx.rect(map.x,map.y,map.w,map.h);ctx.clip();ctx.fillStyle='#f3f5f2';ctx.fillRect(map.x,map.y,map.w,map.h);
- const bg=t.relieve.extent,a=px([bg[0],bg[3]]),b=px([bg[1],bg[2]]);ctx.drawImage(back,a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ const bg=t.relieve.extent,a=px([bg[0],bg[3]]),b=px([bg[1],bg[2]]);ctx.drawImage(sello,W*.80,H*.012,W*.165,W*.165*251/537);
  ctx.save();if(scope==='losrios'){ctx.beginPath();geometryPath(ctx,t.losrios,px);ctx.clip('evenodd');}
  rain(ctx,img,data.bounds,px);ctx.restore();
  for(const f of t.cantones)strokeGeom(ctx,f.geometry,px,'#697f77',.8);
