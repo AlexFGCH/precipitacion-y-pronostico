@@ -75,7 +75,7 @@ function rain(ctx,img,bounds,toPixel){
 }
 function numericLegend(ctx,legend,rect){
  if(!legend||!Array.isArray(legend.rangos)||!Array.isArray(legend.colores))throw Error('Falta la leyenda del período seleccionado.');
- text(ctx,'PRECIPITACIÓN ESTIMADA ACUMULADA (mm)',rect.x,rect.y,35,{bold:true,maxWidth:rect.w});
+ text(ctx,'PRECIPITACIÓN ESTIMADA ACUMULADA (mm)',rect.x+rect.w/2,rect.y,35,{bold:true,align:'center',maxWidth:rect.w});
  const step=72;
  legend.rangos.forEach((label,i)=>{const y=rect.y+90+i*step;ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(legend.colores[i])?legend.colores[i]:COLORS[i%5];ctx.fillRect(rect.x,y-23,77,45);ctx.strokeStyle='#89978d';ctx.lineWidth=1;ctx.strokeRect(rect.x,y-23,77,45);text(ctx,label,rect.x+113,y,35);});
 }
@@ -142,12 +142,12 @@ async function render({data,source,canvasFactory}={}){
   [[x,'Baja','left'],[sx2+sw/2,'Media','center'],[x+w,'Alta','right']].forEach(([px,label,align])=>text(ctx,label,px,y+h+45,33,{align}));
   symbols(ctx,sx2,map.y+map.h*.573,sw,true);
  }else{
-  numericLegend(ctx,data.leyenda,{x:sx2,y:map.y+map.h*.10,w:sw});
+  numericLegend(ctx,data.leyenda,{x:sx2,y:map.y+map.h*.46,w:sw});
   const hours=(Date.parse(data.fin)-Date.parse(data.inicio))/3600000;
-  if(hours===24)referenceTable(ctx,sx2,map.y+map.h*.405,sw);
+  if(hours===24)referenceTable(ctx,sx2,map.y+map.h*.08,sw);
   else{
-   text(ctx,'Acumulado parcial: '+hours+' horas',sx2+sw/2,map.y+map.h*.46,28,{align:'center',maxWidth:sw});
-   text(ctx,'Referencia de 24 h no aplicable.',sx2+sw/2,map.y+map.h*.50,25,{align:'center',maxWidth:sw});
+   text(ctx,'Acumulado parcial: '+hours+' horas',sx2+sw/2,map.y+map.h*.18,28,{align:'center',maxWidth:sw});
+   text(ctx,'Referencia de 24 h no aplicable.',sx2+sw/2,map.y+map.h*.22,25,{align:'center',maxWidth:sw});
   }
   symbols(ctx,sx2,map.y+map.h*.82,sw,true);
  }
