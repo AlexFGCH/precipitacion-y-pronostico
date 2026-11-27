@@ -75,7 +75,7 @@ function rain(ctx,img,bounds,toPixel){
 }
 function numericLegend(ctx,legend,rect){
  if(!legend||!Array.isArray(legend.rangos)||!Array.isArray(legend.colores))throw Error('Falta la leyenda del período seleccionado.');
- text(ctx,'PRECIPITACIÓN ACUMULADA (mm)',rect.x,rect.y,35,{bold:true,maxWidth:rect.w});
+ text(ctx,'PRECIPITACIÓN ESTIMADA ACUMULADA (mm)',rect.x,rect.y,35,{bold:true,maxWidth:rect.w});
  const step=72;
  legend.rangos.forEach((label,i)=>{const y=rect.y+90+i*step;ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(legend.colores[i])?legend.colores[i]:COLORS[i%5];ctx.fillRect(rect.x,y-23,77,45);ctx.strokeStyle='#89978d';ctx.lineWidth=1;ctx.strokeRect(rect.x,y-23,77,45);text(ctx,label,rect.x+113,y,35);});
 }
@@ -87,8 +87,9 @@ function symbols(ctx,x,y,w,center=false){
 }
 function referenceTable(ctx,x,y,w){
  text(ctx,'REFERENCIA · LITORAL',x+w/2,y,30,{bold:true,align:'center',color:'#111',maxWidth:w});
- text(ctx,'Precipitación diaria (mm/24h)',x+w/2,y+53,27,{align:'center',color:'#111',maxWidth:w});
- const top=y+90,rowH=58,rows=[['Nivel','mm/24h'],['Bajo*','0–9'],['Medio','10–18'],['Alto','19–41'],['Muy alto','42–100']];
+ text(ctx,'Adaptado de rangos de INAMHI',x+w/2,y+48,25,{align:'center',color:'#111',maxWidth:w});
+ text(ctx,'Precipitación diaria (mm/24h)',x+w/2,y+93,27,{align:'center',color:'#111',maxWidth:w});
+ const top=y+132,rowH=58,rows=[['Nivel','mm/24h'],['Bajo','0–9'],['Medio','10–18'],['Alto','19–41'],['Muy alto','≥42']];
  ctx.save();ctx.strokeStyle='#111';ctx.lineWidth=1.4;
  for(let i=0;i<rows.length;i++){
   const yy=top+i*rowH;ctx.fillStyle='white';ctx.fillRect(x,yy,w,rowH);ctx.strokeRect(x,yy,w,rowH);line(ctx,x+w*.52,yy,x+w*.52,yy+rowH,'#111',1.4);
@@ -96,10 +97,7 @@ function referenceTable(ctx,x,y,w){
   text(ctx,rows[i][1],x+w*.76,yy+rowH/2,28,{bold:i===0,align:'center',color:'#111'});
  }
  ctx.restore();
- const after=top+rows.length*rowH;
- text(ctx,'10–100 mm: cuadro de INAMHI.',x,after+38,24,{color:'#222',maxWidth:w});
- text(ctx,'* 0–9 mm: complemento del visor.',x,after+73,24,{color:'#222',maxWidth:w});
- text(ctx,'>100 mm: no definido en el cuadro.',x,after+108,24,{color:'#222',maxWidth:w});
+
 }
 async function render({data,source,canvasFactory}={}){
  const scope='area';
