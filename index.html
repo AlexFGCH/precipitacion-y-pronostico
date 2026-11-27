@@ -46,11 +46,8 @@
 @media(max-width:360px){.sidebar{gap:0 7px;padding:11px}.sidebar label{font-size:12px}h1{font-size:21px}}
 
 .rios-menu{margin:14px 0;border:1px solid #cbdad2;border-radius:8px;padding:12px;grid-column:1/-1}.rios-menu summary{cursor:pointer;font-weight:bold;font-size:14px}.rios-menu[open] summary{margin-bottom:12px}.rios-menu p{font-size:12px;line-height:1.5}.rios-panel[hidden]{display:none!important}#mapaRiosSNGR{height:540px;border-radius:10px}.rios-info{margin-top:14px;line-height:1.6}.rios-info p{margin:8px 0}.rios-corte{padding:12px;background:#fff4dd;border-radius:8px;font-size:13px;line-height:1.5}.rios-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}.rios-toolbar button{width:auto;margin:0;padding:9px 12px}.rios-pin{width:28px;height:28px;background:#b23743;color:white;border:3px solid white;border-radius:50%;box-shadow:0 1px 6px #0006;text-align:center;font-size:20px;line-height:22px}@media(max-width:850px){#mapaRiosSNGR{height:430px}.rios-toolbar{flex-wrap:wrap}}
-.rios-mode .mapwrap > :not(.rios-panel){display:none!important}.rios-mode .filter-field[data-field="date"],.rios-mode .filter-field[data-field="province"],.rios-mode #reset,.rios-mode #count,.rios-mode #cantonesMovil{display:none!important}</style></head><body>
-<header><small>PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><h1>Monitor de precipitación y pronósticos</h1><p>Prefectura de Los Ríos</p>
-<p>Dirección de Gestión de Riego, Drenaje y Dragado</p>
-<p style="font-size:13px;margin-top:8px">Desarrollado por Ing. Agr. Alex Guamán</p>
-</header>
+.rios-mode .mapwrap > :not(.rios-panel){display:none!important}.rios-mode .filter-field[data-field="date"],.rios-mode .filter-field[data-field="province"],.rios-mode #reset,.rios-mode #count,.rios-mode #cantonesMovil{display:none!important}.encabezado-institucional{display:flex;align-items:center;justify-content:space-between;gap:28px}.encabezado-texto{min-width:0;flex:1}.marca-prefectura{display:block;width:292px;max-width:28%;height:auto;object-fit:contain;flex-shrink:0;border-radius:4px}.encabezado-institucional .institucion{font-weight:bold;color:#fff;margin-top:10px}.encabezado-institucional .autor-institucional{font-size:13px;margin-top:8px}.credito-prefectura{display:flex;align-items:center;gap:16px;line-height:1.65;font-size:13px;color:var(--ink)}.credito-prefectura img{width:76px;height:76px;object-fit:contain;flex-shrink:0;border-radius:5px}.credito-prefectura strong{font-size:16px}.pie-institucional{border-top:1px solid var(--line);margin-top:22px}.pie-institucional>p{margin-top:12px}@media(max-width:850px){.encabezado-institucional{align-items:flex-start;flex-direction:column;gap:18px}.marca-prefectura{order:-1;width:230px;max-width:100%;height:auto}.encabezado-institucional h1{line-height:1.2}.credito-prefectura{gap:12px;font-size:12px}.credito-prefectura img{width:64px;height:64px}.credito-prefectura strong{font-size:15px}}</style></head><body>
+<header class="encabezado-institucional"><div class="encabezado-texto"><small>PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><h1>Monitor de precipitación y pronósticos</h1><p class="institucion">Prefectura de Los Ríos</p><p>Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-los-rios.jpeg" alt="Prefectura de Los Ríos" width="292" height="118"></header>
 <main><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
 <section class="stats" aria-label="Cobertura territorial"><div class="stat"><b>68</b><span>Unidades territoriales</span></div><div class="stat"><b>13</b><span>Cantones de Los Ríos</span></div><div class="stat"><b>7</b><span>Cantones de Bolívar</span></div></section>
 <div class="layout"><aside class="panel sidebar"><h2>Explorar el territorio</h2><div class="filter-field" data-field="observedSource"><label for="observedSource">Precipitación estimada</label><select id="observedSource"><option value="" disabled>Seleccionar estimación…</option><option value="imerg" selected>NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option></select></div><div class="filter-field" data-field="forecastSource"><label for="forecastSource">Pronóstico</label><select id="forecastSource"><option value="" selected disabled>Seleccionar pronóstico…</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select></div><p class="subtle" style="font-size:12px;line-height:1.4">Selecciona una estimación o un pronóstico para verlo en el mapa.</p><select id="source" hidden aria-hidden="true"><option value="imerg">NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select><div class="filter-field" data-field="date"><label id="dateLabel" for="date">Fecha final del acumulado (07h00)</label><select id="date"><option value="">Cargando disponibilidad…</option></select></div><div class="filter-field" data-field="province"><label for="province">Provincia</label><select id="province"><option value="">Todas las provincias</option></select></div><input id="search" type="hidden" value="">
@@ -60,11 +57,9 @@
 <details id="cantonesMovil" class="cantones-lista" open><summary>Seleccionar cantón</summary><div id="list" aria-label="Cantones encontrados"></div></details></aside>
 <section class="mapwrap" aria-label="Mapa interactivo"><div id="map"></div></section></div>
 <section class="panel details" id="details" aria-live="polite"><h2>Selecciona un cantón</h2><div class="subtle">Haz clic en el mapa o en el listado para consultar sus datos de precipitación.</div></section>
-<footer>
-    Cartografía base: © OpenStreetMap contributors.
-</footer></main>
+<footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="data/mapa-publico/mapa-publico.js?v=20261127-3"></script>
+<script src="data/mapa-publico/mapa-publico.js?v=20261127-institucional-1"></script>
 <script>
 const BASE_DATOS='https://alexfgch.github.io/los-rios-meteo/';
 const urlDatos=ruta=>new URL(ruta,BASE_DATOS).href;
@@ -239,7 +234,7 @@ document.getElementById('reset').addEventListener(
   const s=weatherData.cantones.find(s=>s.codigo===code);
   if(weatherData.tipo==='pronostico')return '<p><strong>Pronóstico '+esc(weatherData.modelo||'WRF')+'</strong></p><p>'+esc(periodText(weatherData))+'</p>';
   if(!s||s.media_mm===null)return '<p class="subtle">Sin cobertura completa para este cantón.</p>';
-  const zona = weatherData.fecha_producto ? 'UTC' : 'America/Guayaquil';
+  const zona = 'America/Guayaquil';
   const fechaHora = valor => new Date(valor).toLocaleString('es-EC', {
     timeZone: zona,
     day: '2-digit', month: '2-digit', year: 'numeric',
@@ -298,6 +293,7 @@ document.getElementById('reset').addEventListener(
    }else if(d.intervalos!==({imerg:48,chirps:1,wrf:1,ecmwf:1}[src.value]))throw Error();
    if(src.value==='ecmwf'&&(d.producto!=='ecmwf'||(Date.parse(d.fin)-Date.parse(d.inicio))/3600000!==24))throw Error();
    weatherData=d;
+   if(src.value==='chirps'&&dates.selectedIndex>=0){const option=dates.options[dates.selectedIndex];option.dataset.rotuloCompleto=periodText(d);option.textContent=option.dataset.rotuloCompleto;adaptarFechasPantalla();}
    if(src.value==='pdir'&&dates.selectedIndex>=0){const option=dates.options[dates.selectedIndex];option.dataset.rotuloCompleto=periodoPDIR(d);option.textContent=option.dataset.rotuloCompleto;adaptarFechasPantalla();}
    rainLayer=L.imageOverlay(urlDatos(d.imagen)+'?generado='+encodeURIComponent(d.generado),d.bounds,{pane:'rain',opacity:0.85,interactive:false}).addTo(map);
    rainLayer.on('error',()=>{if(token===requestId)status.textContent='No pudo cargarse la imagen del acumulado. Revisa la publicación.'});rainLegend.addTo(map);
@@ -310,7 +306,7 @@ document.getElementById('reset').addEventListener(
 
   document.getElementById('dateLabel').textContent =
     diaria ? 'Período de precipitación · hora Ecuador' :
-    src.value === 'chirps' ? 'Fecha del producto diario CHIRPS' :
+    src.value === 'chirps' ? 'Período CHIRPS · hora Ecuador' :
     src.value === 'ecmwf' ? 'Período del pronóstico · hora Ecuador' :
     'Período del pronóstico · hora Ecuador';
 
@@ -337,6 +333,10 @@ document.getElementById('reset').addEventListener(
 
         label = formato(inicio) + ' 07h00 → ' +
                 formato(fin) + ' 07h00';
+      } else if(src.value==='chirps'){
+        const fin=new Date(d+'T00:00:00Z'),inicio=new Date(fin.getTime()-86400000);
+        const formato=f=>f.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+        label=formato(inicio)+' 19h00 → '+formato(fin)+' 19h00';
       } else if (src.value === 'ecmwf') {
         const clave = d.split('_')[1];
         const fin = new Date(clave.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:00Z'));

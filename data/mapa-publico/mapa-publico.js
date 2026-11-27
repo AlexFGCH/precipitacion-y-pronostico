@@ -47,7 +47,8 @@ function period(data,source){
   start=day+'T07:00:00-05:00';end=new Date(Date.parse(start)+86400000).toISOString();
  }
  if(!Number.isFinite(Date.parse(start))||!Number.isFinite(Date.parse(end)))throw Error('El producto no informa un período válido.');
- const utc=source==='chirps';
+ if(source==='chirps'&&data.fecha_producto){start=String(data.fecha_producto).slice(0,10)+'T00:00:00Z';end=new Date(Date.parse(start)+86400000).toISOString();}
+ const utc=false;
  let result='Del '+dateHuman(start,utc)+', '+timeHuman(start,utc)+', al '+dateHuman(end,utc)+', '+timeHuman(end,utc)+(utc?' · UTC':' · Ecuador');
  if(source==='pdir'&&data.intervalos<24)result+=' · Parcial: '+data.intervalos+'/24 h';
  return result;
@@ -104,7 +105,7 @@ async function render({data,source,canvasFactory}={}){
  if(!data||data.unidad!=='mm'||!['imerg','pdir','chirps','wrf','ecmwf'].includes(source))throw Error('Selecciona un producto disponible.');
  if(!Array.isArray(data.bounds)||!data.imagen)throw Error('El producto no tiene imagen cartográfica.');
  const pred=forecast(data,source);await fonts();const t=await territory();
- const [back,img]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||''))]);
+ const [back,img,sello]=await Promise.all([image(new URL(t.relieve.imagen,ORIGEN).href),image(new URL(data.imagen,ORIGEN).href+'?generado='+encodeURIComponent(data.generado||'')),image('assets/sello-prefectura.png')]);
  const canvas=canvasFactory?canvasFactory(W,H):document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
  ctx.fillStyle='white';ctx.fillRect(0,0,W,H);
  const model=source==='wrf'?'WRF - INAMHI':'ECMWF IFS';
@@ -157,7 +158,10 @@ async function render({data,source,canvasFactory}={}){
  if(source==='pdir')sourceText+=' · '+(data.intervalos===24?'Período completo: 24 horas':'Período parcial: '+data.intervalos+'/24 horas');
  text(ctx,'Fuente: '+sourceText+'.',W*.035,H*.944,29,{color:MUTED,maxWidth:W*.60});
  text(ctx,'Proyección: WGS 84 / UTM 17S · Fondo de relieve: Esri, USGS, NOAA.',W*.035,H*.967,28,{color:MUTED,maxWidth:W*.60});
- text(ctx,'Elaborado por Ing. Agr. Alex Guamán',W*.965,H*.956,33,{bold:true,align:'right'});
+ ctx.drawImage(sello,W*.665,H*.932,140,140);
+ text(ctx,'Prefectura de Los Ríos',W*.965,H*.938,33,{bold:true,align:'right',maxWidth:W*.25});
+ text(ctx,'Dirección de Gestión de Riego, Drenaje y Dragado',W*.965,H*.958,26,{align:'right',maxWidth:W*.25});
+ text(ctx,'Elaborado por Ing. Agr. Alex Guamán',W*.965,H*.978,27,{align:'right',maxWidth:W*.25});
  return canvas;
 }
 async function crearPNG(canvas){
@@ -171,7 +175,8 @@ async function crearPNG(canvas){
 function filename(data,source,scope){
  let start=data.inicio,end=data.fin;
  if(source==='wrf'){start=data.fecha_servicio.slice(0,10)+'T07:00:00-05:00';end=new Date(Date.parse(start)+86400000).toISOString();}
- const stamp=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:source==='chirps'?'UTC':'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));const get=k=>parts.find(p=>p.type===k).value;return get('year')+get('month')+get('day')+'_'+get('hour')+get('minute');};
+ if(source==='chirps'&&data.fecha_producto){start=String(data.fecha_producto).slice(0,10)+'T00:00:00Z';end=new Date(Date.parse(start)+86400000).toISOString();}
+ const stamp=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));const get=k=>parts.find(p=>p.type===k).value;return get('year')+get('month')+get('day')+'_'+get('hour')+get('minute');};
  return 'Mapa_'+source+'_'+(scope==='losrios'?'Los_Rios':'Toda_el_area')+'_'+stamp(start)+'_a_'+stamp(end)+(source==='pdir'?'_'+data.intervalos+'h':'');
 }
 
