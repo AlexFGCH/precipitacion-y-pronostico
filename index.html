@@ -46,15 +46,81 @@
 @media(max-width:360px){.sidebar{gap:0 7px;padding:11px}.sidebar label{font-size:12px}h1{font-size:21px}}
 
 .rios-menu{margin:14px 0;border:1px solid #cbdad2;border-radius:8px;padding:12px;grid-column:1/-1}.rios-menu summary{cursor:pointer;font-weight:bold;font-size:14px}.rios-menu[open] summary{margin-bottom:12px}.rios-menu p{font-size:12px;line-height:1.5}.rios-panel[hidden]{display:none!important}#mapaRiosSNGR{height:540px;border-radius:10px}.rios-info{margin-top:14px;line-height:1.6}.rios-info p{margin:8px 0}.rios-corte{padding:12px;background:#fff4dd;border-radius:8px;font-size:13px;line-height:1.5}.rios-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}.rios-toolbar button{width:auto;margin:0;padding:9px 12px}.rios-pin{width:28px;height:28px;background:#b23743;color:white;border:3px solid white;border-radius:50%;box-shadow:0 1px 6px #0006;text-align:center;font-size:20px;line-height:22px}@media(max-width:850px){#mapaRiosSNGR{height:430px}.rios-toolbar{flex-wrap:wrap}}
-.rios-mode .mapwrap > :not(.rios-panel){display:none!important}.rios-mode .filter-field[data-field="date"],.rios-mode .filter-field[data-field="province"],.rios-mode #reset,.rios-mode #count,.rios-mode #cantonesMovil{display:none!important}.encabezado-institucional{display:flex;align-items:center;justify-content:space-between;gap:28px}.encabezado-texto{min-width:0;flex:1}.marca-prefectura{display:block;width:292px;max-width:28%;height:auto;object-fit:contain;flex-shrink:0;border-radius:4px}.encabezado-institucional .institucion{font-weight:bold;color:#fff;margin-top:10px}.encabezado-institucional .autor-institucional{font-size:13px;margin-top:8px}.credito-prefectura{display:flex;align-items:center;gap:16px;line-height:1.65;font-size:13px;color:var(--ink)}.credito-prefectura img{width:76px;height:76px;object-fit:contain;flex-shrink:0;border-radius:5px}.credito-prefectura strong{font-size:16px}.pie-institucional{border-top:1px solid var(--line);margin-top:22px}.pie-institucional>p{margin-top:12px}@media(max-width:850px){.encabezado-institucional{align-items:flex-start;flex-direction:column;gap:18px}.marca-prefectura{order:-1;width:230px;max-width:100%;height:auto}.encabezado-institucional h1{line-height:1.2}.credito-prefectura{gap:12px;font-size:12px}.credito-prefectura img{width:64px;height:64px}.credito-prefectura strong{font-size:15px}}</style></head><body>
-<header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p>Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
-<main><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
-<section class="stats" aria-label="Cobertura territorial"><div class="stat"><b>68</b><span>Unidades territoriales</span></div><div class="stat"><b>13</b><span>Cantones de Los Ríos</span></div><div class="stat"><b>7</b><span>Cantones de Bolívar</span></div></section>
-<div class="layout"><aside class="panel sidebar"><h2>Explorar el territorio</h2><div class="filter-field" data-field="observedSource"><label for="observedSource">Precipitación estimada</label><select id="observedSource"><option value="" disabled>Seleccionar estimación…</option><option value="imerg" selected>NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option></select></div><div class="filter-field" data-field="forecastSource"><label for="forecastSource">Pronóstico</label><select id="forecastSource"><option value="" selected disabled>Seleccionar pronóstico…</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select></div><p class="subtle" style="font-size:12px;line-height:1.4">Selecciona una estimación o un pronóstico para verlo en el mapa.</p><select id="source" hidden aria-hidden="true"><option value="imerg">NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select><div class="filter-field" data-field="date"><label id="dateLabel" for="date">Fecha final del acumulado (07h00)</label><select id="date"><option value="">Cargando disponibilidad…</option></select></div><div class="filter-field" data-field="province"><label for="province">Provincia</label><select id="province"><option value="">Todas las provincias</option></select></div><input id="search" type="hidden" value="">
+.rios-mode .mapwrap > :not(.rios-panel){display:none!important}.rios-mode .filter-field[data-field="date"],.rios-mode .filter-field[data-field="province"],.rios-mode #reset,.rios-mode #count,.rios-mode #cantonesMovil{display:none!important}.encabezado-institucional{display:flex;align-items:center;justify-content:space-between;gap:28px}.encabezado-texto{min-width:0;flex:1}.marca-prefectura{display:block;width:292px;max-width:28%;height:auto;object-fit:contain;flex-shrink:0;border-radius:4px}.encabezado-institucional .institucion{font-weight:bold;color:#fff;margin-top:10px}.encabezado-institucional .autor-institucional{font-size:13px;margin-top:8px}.credito-prefectura{display:flex;align-items:center;gap:16px;line-height:1.65;font-size:13px;color:var(--ink)}.credito-prefectura img{width:76px;height:76px;object-fit:contain;flex-shrink:0;border-radius:5px}.credito-prefectura strong{font-size:16px}.pie-institucional{border-top:1px solid var(--line);margin-top:22px}.pie-institucional>p{margin-top:12px}@media(max-width:850px){.encabezado-institucional{align-items:flex-start;flex-direction:column;gap:18px}.marca-prefectura{order:-1;width:230px;max-width:100%;height:auto}.encabezado-institucional h1{line-height:1.2}.credito-prefectura{gap:12px;font-size:12px}.credito-prefectura img{width:64px;height:64px}.credito-prefectura strong{font-size:15px}}
+/* Interfaz institucional. No altera la paleta ni los datos cartográficos. */
+:root{--green:#123d30;--ink:#20382e;--muted:#5b6f64;--line:#d6dfda;--gold:#c9a73f}
+body{background:#fff;font:16px Arial,sans-serif;color:var(--ink)}
+header.encabezado-institucional{padding:16px 24px;border-bottom:3px solid var(--gold);gap:24px;min-height:112px}
+.marca-prefectura{order:-1;width:215px;max-width:22%;border-radius:2px;background:white}
+.encabezado-texto{display:grid;grid-template-columns:minmax(340px,1fr) minmax(330px,1.15fr);column-gap:32px;align-items:center}
+.encabezado-texto .institucion{grid-column:1;grid-row:1;margin:0 0 4px;font-size:16px;letter-spacing:.3px}
+.encabezado-texto .direccion{grid-column:1;grid-row:2;font-size:14px;color:#e1ece5;line-height:1.4}
+.encabezado-texto .autor-institucional{grid-column:1;grid-row:3;font-size:13px;color:#d3e1d8;margin:5px 0 0}
+.encabezado-texto h1{grid-column:2;grid-row:1/4;font-size:clamp(23px,2.1vw,32px);line-height:1.16;margin:0;letter-spacing:-.4px}
+.encabezado-texto>small{display:none!important}
+main{max-width:1800px;padding:0 20px;margin:auto}
+.product-tabs{display:flex;gap:28px;align-items:stretch;border-bottom:1px solid var(--line);height:53px}
+.product-tabs button{width:auto;margin:0;padding:13px 9px 11px;border:0;border-radius:0;background:transparent;color:#59685f;font-weight:600;min-height:48px;border-bottom:3px solid transparent}
+.product-tabs button[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green)}
+.product-tabs button:hover{background:#f0f5f2;color:var(--green)}
+.notice{border:0;border-bottom:1px solid var(--line);border-radius:0;background:#f3f6f4;font-size:14px;line-height:1.55;padding:10px 14px;margin:10px 0 0;min-height:42px}
+.coverage{border-bottom:1px solid var(--line);padding:10px 14px;margin:0 0 14px;font-size:14px}
+.coverage>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:24px}
+.coverage>summary::-webkit-details-marker{display:none}
+.coverage-title{font-weight:600}.coverage-action{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.coverage[open] .coverage-action{font-weight:bold}
+.stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;overflow:visible;margin:12px 0 0;padding:0;gap:8px}
+.stat{border:0;border-left:2px solid var(--line);border-radius:0;padding:7px 12px;background:#fff}
+.stat b{display:inline;font-size:18px;margin-right:5px}.stat span{font-size:13px;line-height:1.3}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:3px;box-shadow:none}
+.sidebar{display:block;padding:0 14px 14px}
+.sidebar h2{background:var(--green);color:white;font-size:17px;margin:0 -14px 14px;padding:13px 14px;font-weight:600}
+.sidebar label{font-size:14px;margin:13px 0 6px}
+.sidebar .source-help{font-size:13px;line-height:1.45;margin:10px 0;color:var(--muted)}
+select,input,button{border-radius:3px;font-size:14px;min-height:42px;padding:10px;border-color:#b7c6bd}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23526359' stroke-width='1.7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+#search{display:block!important;width:100%}#count{font-size:13px;margin:10px 0;color:var(--muted)}
+#list{max-height:250px;overflow:auto;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.place{margin:0;border:0;border-bottom:1px solid #e5eae7;border-radius:0;background:white;padding:10px;text-align:left;min-height:44px;font-size:14px;line-height:1.3}
+.place:last-child{border-bottom:0}.place:hover{background:#edf4ef}.place small{font-size:12px;margin-top:3px}
+.place.is-selected{background:var(--green);color:white}.place.is-selected small{color:#d8e8de}
+#reset{background:white;color:var(--green);border:1px solid var(--green);font-weight:600;min-height:42px;margin-top:12px}#reset:hover{background:#edf4ef}
+.cantones-lista{margin:8px 0 0}.cantones-lista>summary{display:none}
+#map{height:clamp(560px,calc(100svh - 305px),820px);border-radius:3px;border:1px solid var(--line)}
+.legend{border-radius:3px;box-shadow:0 1px 5px #0002;font-size:12px;line-height:1.6;padding:10px 12px;max-width:245px}
+.details{padding:14px 16px;margin-top:10px;border-radius:3px;line-height:1.5;font-size:14px}
+.details h2{font-size:18px;margin:0 0 5px}.details p{margin:6px 0}
+.mapwrap>section:not(.rios-panel){border-radius:3px!important}
+.mapwrap button:not(.leaflet-control button){border-radius:3px;min-height:40px}
+.pie-institucional{margin-top:18px;padding:13px 0 18px;border-top:2px solid var(--gold);font-size:12px}
+.credito-prefectura{font-size:12px;line-height:1.5;gap:12px}.credito-prefectura img{width:46px;height:46px}.credito-prefectura strong{font-size:14px}
+.pie-institucional>p{margin:8px 0 0}
+.filter-field.is-source-hidden{display:none!important}
+@media(min-width:1100px){.pie-institucional{display:flex;align-items:center;justify-content:space-between;gap:20px}.pie-institucional>p{margin:0}}
+@media(max-width:1150px){.encabezado-texto{grid-template-columns:1fr;gap:0}.encabezado-texto h1{grid-column:1;grid-row:1;font-size:25px;margin:0 0 6px}.encabezado-texto .institucion{display:none}.encabezado-texto .direccion{grid-row:2}.encabezado-texto .autor-institucional{grid-row:3}.marca-prefectura{width:195px;max-width:25%}}
+@media(max-width:850px){
+ header.encabezado-institucional{padding:14px 16px;flex-direction:row;align-items:center;gap:16px;min-height:110px}.marca-prefectura{width:150px;max-width:27%;order:-1}
+ .encabezado-texto h1{font-size:clamp(19px,3.2vw,25px);letter-spacing:0}.encabezado-texto .direccion{font-size:13px}.encabezado-texto .autor-institucional{font-size:12px}
+ main{padding:0 12px}.product-tabs{height:50px;gap:18px}.product-tabs button{font-size:15px}
+ .notice{font-size:13px;margin-top:8px;padding:9px 10px}.coverage{padding:8px 4px;margin-bottom:12px}.coverage>summary{font-size:13px;gap:9px}
+ .layout{display:flex;flex-direction:column;gap:12px}.sidebar{width:100%;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:0 12px 12px}
+ .sidebar h2{grid-column:1/-1;margin:0 -12px 0;padding:11px 12px;font-size:16px}.filter-field{grid-column:auto}.sidebar .source-help{grid-column:1/-1;margin:8px 0 0}.sidebar .filter-field[data-field="search"],.sidebar #count,.sidebar .cantones-lista,.sidebar #reset{grid-column:1/-1}
+ .sidebar select,.sidebar input{font-size:16px;min-height:44px}.sidebar label{font-size:14px}.cantones-lista>summary{display:list-item;padding:10px;border-radius:3px;background:#f5f8f6;font-size:14px}
+ #list{max-height:220px}.place{font-size:15px}#map{height:65svh;min-height:430px;max-height:640px;border-radius:3px}
+ #map .legend{font-size:11px;max-width:min(190px,42vw);max-height:190px;padding:8px;line-height:1.45}.details{font-size:14px;padding:12px}.stats{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:480px){header.encabezado-institucional{align-items:flex-start;gap:12px}.marca-prefectura{width:104px;max-width:27%;margin-top:3px}.encabezado-texto h1{font-size:20px}.encabezado-texto .direccion{font-size:12px}.encabezado-texto .autor-institucional{font-size:12px;line-height:1.35}.sidebar{grid-template-columns:1fr}.filter-field{grid-column:1/-1}.notice{font-size:13px}.coverage-title{font-size:13px}.product-tabs{gap:12px}#map{min-height:410px}}
 
-<button id="reset" type="button">Ver toda el área</button>
+</style></head><body>
+<header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p class="direccion">Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
+<main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
+<details class="coverage" id="coverageDetails"><summary><span class="coverage-title" id="coverageSummary">Cobertura territorial</span><span class="coverage-action">Ver detalle</span></summary><section class="stats" aria-label="Cobertura territorial"><div class="stat"><b>68</b><span>Unidades territoriales</span></div><div class="stat"><b>13</b><span>Cantones de Los Ríos</span></div><div class="stat"><b>7</b><span>Cantones de Bolívar</span></div></section></details>
+<div class="layout"><aside class="panel sidebar"><h2>Consulta territorial</h2><div class="filter-field" data-field="observedSource" id="observedField"><label for="observedSource">Precipitación estimada</label><select id="observedSource"><option value="" disabled>Seleccionar estimación…</option><option value="imerg" selected>NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option></select></div><div class="filter-field is-source-hidden" data-field="forecastSource" id="forecastField"><label for="forecastSource">Pronóstico</label><select id="forecastSource"><option value="" selected disabled>Seleccionar pronóstico…</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select></div><p class="source-help" id="sourceHelp">Elige la fuente y el período que deseas consultar.</p><select id="source" hidden aria-hidden="true"><option value="imerg">NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select><div class="filter-field" data-field="date"><label id="dateLabel" for="date">Fecha final del acumulado (07h00)</label><select id="date"><option value="">Cargando disponibilidad…</option></select></div><div class="filter-field" data-field="province"><label for="province">Provincia</label><select id="province"><option value="">Todas las provincias</option></select></div><div class="filter-field" data-field="search"><label for="search">Buscar cantón</label><input id="search" type="search" placeholder="Nombre o código del cantón" value="" autocomplete="off"></div>
+
+
 <div id="count" role="status" aria-live="polite"></div>
-<details id="cantonesMovil" class="cantones-lista" open><summary>Seleccionar cantón</summary><div id="list" aria-label="Cantones encontrados"></div></details></aside>
+<details id="cantonesMovil" class="cantones-lista" open><summary>Seleccionar cantón</summary><div id="list" aria-label="Cantones encontrados"></div></details><button id="reset" type="button">Ver toda el área</button></aside>
 <section class="mapwrap" aria-label="Mapa interactivo"><div id="map"></div></section></div>
 <section class="panel details" id="details" aria-live="polite"><h2>Selecciona un cantón</h2><div class="subtle">Haz clic en el mapa o en el listado para consultar sus datos de precipitación.</div></section>
 <footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
@@ -384,4 +450,49 @@ document.getElementById('reset').addEventListener(
  initWeather();
 filter(false);map.fitBounds(allBounds,{padding:[15,15]});
 }
-</script></body></html>
+</script>
+<script>
+// Controles de presentación; los cálculos, capas, fuentes y colores originales se conservan.
+(()=>{
+ const observed=document.getElementById('observedSource'),forecast=document.getElementById('forecastSource');
+ const observedTab=document.getElementById('tabObserved'),forecastTab=document.getElementById('tabForecast');
+ let lastObserved=observed.value||'imerg',lastForecast=forecast.value||'ecmwf';
+ function showMode(mode){
+  const isForecast=mode==='forecast';
+  document.getElementById('observedField').classList.toggle('is-source-hidden',isForecast);
+  document.getElementById('forecastField').classList.toggle('is-source-hidden',!isForecast);
+  observedTab.setAttribute('aria-selected',String(!isForecast));forecastTab.setAttribute('aria-selected',String(isForecast));
+  observedTab.tabIndex=isForecast?-1:0;forecastTab.tabIndex=isForecast?0:-1;
+  document.getElementById('sourceHelp').textContent=isForecast?'Elige el modelo y el período del pronóstico.':'Elige la fuente y el período que deseas consultar.';
+ }
+ function switchMode(mode){
+  const control=mode==='forecast'?forecast:observed;
+  control.value=mode==='forecast'?lastForecast:lastObserved;
+  control.dispatchEvent(new Event('change',{bubbles:true}));showMode(mode);
+ }
+ observed.addEventListener('change',()=>{if(observed.value){lastObserved=observed.value;showMode('observed')}});
+ forecast.addEventListener('change',()=>{if(forecast.value){lastForecast=forecast.value;showMode('forecast')}});
+ observedTab.addEventListener('click',()=>switchMode('observed'));forecastTab.addEventListener('click',()=>switchMode('forecast'));
+ for(const t of [observedTab,forecastTab])t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=(e.key==='Home'||e.key==='ArrowLeft')?observedTab:forecastTab;next.focus();switchMode(next===forecastTab?'forecast':'observed')}});
+ const stats=document.querySelector('.stats'),cards=[...stats.querySelectorAll('.stat')];
+ const provinces=cards.length-1,total=cards[0]?.querySelector('b')?.textContent;
+ document.getElementById('coverageSummary').textContent='Cobertura: '+total+' cantones · '+provinces+' provincias';
+ const coverage=document.getElementById('coverageDetails');coverage.addEventListener('toggle',()=>coverage.querySelector('.coverage-action').textContent=coverage.open?'Ocultar detalle':'Ver detalle');
+ const list=document.getElementById('list');list.addEventListener('click',e=>{const b=e.target.closest('.place');if(b){list.querySelectorAll('.is-selected').forEach(el=>el.classList.remove('is-selected'));b.classList.add('is-selected')}});
+ // Etiquetas compactas en el selector; el período completo permanece en el estado y en la ayuda.
+ const period=document.getElementById('date');
+ function compactPeriods(){
+  for(const option of period.options){
+   const full=option.dataset.rotuloCompleto||option.textContent;
+   const label=full.replace(/(\d{2}\/\d{2})\/\d{4}/g,'$1').replace(/(\d{2})h00/g,'$1h').replace(/(\d{2}):00/g,'$1h').replace(/\s+Ecuador/g,'');
+   if(option.textContent!==label)option.textContent=label;
+   option.title=full;
+  }
+  period.title=period.selectedOptions[0]?.title||'';
+ }
+ new MutationObserver(compactPeriods).observe(period,{childList:true,subtree:true,characterData:true});
+ period.addEventListener('change',compactPeriods);compactPeriods();
+ showMode(forecast.value?'forecast':'observed');
+})();
+</script>
+</body></html>
