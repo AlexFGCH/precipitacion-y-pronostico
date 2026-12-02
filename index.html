@@ -131,7 +131,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 <section class="panel details" id="details" aria-live="polite"><h2>Selecciona un cantón</h2><div class="subtle">Haz clic en el mapa o en el listado para consultar sus datos de precipitación.</div></section>
 <section id="satellitePanel" hidden aria-labelledby="satelliteTitle">
 <h2 id="satelliteTitle">Monitoreo satelital y lluvia estimada</h2>
-<p>Nubes: GOES-East / ABI · Lluvia estimada: NASA GPM IMERG · Distribución NASA GIBS</p>
+<p>Nubes: GOES-East / ABI · Lluvia: NASA GPM IMERG · Actividad eléctrica: GLM vía INAMHI GEOGLOWS</p>
 <div class="sat-controls">
 <div><label for="satProduct">Producto satelital</label><select id="satProduct"><option value="13">Infrarrojo · Banda 13</option><option value="GEOCOLOR">GeoColor · Vista de las nubes</option><option value="IMERG">Lluvia estimada · IMERG cada 30 min</option><option value="GLM">Actividad eléctrica · GLM</option></select></div>
 <button type="button" id="satRefresh">Actualizar secuencia</button>
@@ -149,12 +149,12 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 <output id="satFrameTime" for="satTimeline">Sin imagen cargada</output>
 </div>
 <p id="satStatus" role="status" aria-live="polite">Abre esta pestaña para consultar las imágenes disponibles.</p>
-<section id="satGLM" hidden aria-label="Actividad eléctrica GLM de NOAA"><p><strong>Actividad eléctrica · GLM de GOES-19.</strong> Visor oficial de NOAA integrado. Muestra relámpagos detectados sobre una imagen regional; no representa cada punto de impacto en tierra ni cantidad de lluvia.</p><p>Usa los controles de reproducción y la escala del visor de NOAA. Sus horas están en UTC: resta 5 horas para Ecuador continental. Esta vista regional tiene sus propios controles y no incluye los límites cantonales del mapa anterior.</p><p id="satGLMStatus" role="status">Cargando visor oficial…</p><iframe id="satGLMFrame" title="Animación oficial NOAA GOES-19 GLM para el norte de Sudamérica, incluido Ecuador" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="sat-caption">Si tu navegador no muestra el visor integrado, <a href="https://www.star.nesdis.noaa.gov/goes/sector_band.php?band=EXTENT3&amp;length=12&amp;sat=G19&amp;sector=nsa" target="_blank" rel="noopener noreferrer">abre el mismo producto en NOAA</a>. La ausencia de detecciones no garantiza ausencia de actividad eléctrica.</p></section><div id="satMap" role="region" aria-label="Mapa satelital con zoom y límites cantonales"></div>
+<div id="satMap" role="region" aria-label="Mapa satelital con zoom y límites cantonales"></div>
 <div class="sat-key"><span><i class="sat-line sat-gold"></i> Cantones de Los Ríos</span><span><i class="sat-line"></i> Otros cantones del área de estudio</span><span>Acércate con +/− o con la rueda del ratón; arrastra para desplazarte.</span></div>
 <div id="satLegend" hidden><strong id="satLegendTitle">Escala del producto infrarrojo</strong><img id="satLegendImage" alt="Leyenda de temperatura de brillo de la banda 13"><span id="satLegendNote">Los colores indican temperatura de brillo; no intensidad de lluvia.</span></div>
-<p class="sat-caption">Las nubes muestran hasta las últimas 2 horas publicadas; IMERG muestra hasta 6 horas publicadas, en intervalos de 30 minutos. Se usan únicamente horarios disponibles; puede haber saltos o imágenes que no carguen. La hora de cada imagen se muestra en Ecuador continental (UTC−5). Las imágenes pueden publicarse con retraso.</p>
+<p class="sat-caption">GLM consulta horarios asociados a las imágenes GOES publicadas por INAMHI; los puntos no equivalen al total de rayos del periodo. Las nubes muestran hasta las últimas 2 horas publicadas; IMERG muestra hasta 6 horas publicadas, en intervalos de 30 minutos. Se usan únicamente horarios disponibles; puede haber saltos o imágenes que no carguen. La hora de cada imagen se muestra en Ecuador continental (UTC−5). Las imágenes pueden publicarse con retraso.</p>
 <p class="sat-caption">Los límites corresponden a las mismas 68 unidades territoriales de tu monitor; no constituyen una delimitación de cuenca. El zoom amplía la imagen sin aumentar su detalle original. La posición aparente de nubes altas puede desplazarse por el ángulo de observación del satélite.</p>
-<p class="sat-caption">Imágenes: NOAA / GOES-East / ABI y NASA GPM IMERG, distribuidas por NASA GIBS. GeoColor: CIRA / NOAA. Las imágenes de nubes no confirman por sí solas lluvia en superficie. IMERG estima precipitación con incertidumbre y retraso. Estos productos no determinan por sí solos niveles de amenaza.</p>
+<p class="sat-caption">Imágenes: NOAA / GOES-East / ABI y NASA GPM IMERG, distribuidas por NASA GIBS. Puntos GLM: NOAA, distribuidos por INAMHI GEOGLOWS. GeoColor: CIRA / NOAA. Las imágenes de nubes no confirman por sí solas lluvia en superficie. IMERG estima precipitación con incertidumbre y retraso. Estos productos no determinan por sí solos niveles de amenaza.</p>
 </section><footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/mapa-publico/mapa-publico.js?v=alineacion-8"></script>
@@ -563,7 +563,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
   satMap=L.map('satMap',{minZoom:5,maxZoom:11,scrollWheelZoom:true,zoomControl:true});
   satMap.createPane('satImagery');satMap.getPane('satImagery').style.zIndex=300;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(satMap);
-  satMap.attributionControl.addAttribution('NOAA / GOES-East / ABI · NASA GPM IMERG · NASA GIBS · GeoColor: CIRA / NOAA');
+  satMap.attributionControl.addAttribution('NOAA / GOES-East / ABI · NASA GPM IMERG · NASA GIBS · GeoColor: CIRA / NOAA · GLM: NOAA / INAMHI GEOGLOWS');
   shadow=L.geoJSON(CANTONES,{style:{color:'#142329',weight:1.6,opacity:.65,fill:false},interactive:false}).addTo(satMap);
   outline=L.geoJSON(CANTONES,{style:f=>({color:f.properties.provincia==='LOS RÍOS'?'#ffdc59':'#ffffff',weight:f.properties.provincia==='LOS RÍOS'?1:.6,opacity:1,fill:false}),onEachFeature:(f,l)=>{const content=document.createElement('span');content.textContent=f.properties.canton+' · '+f.properties.provincia;l.bindTooltip(content,{sticky:true})}}).addTo(satMap);
   studyBounds=outline.getBounds();imageBounds=studyBounds.pad(.7);
@@ -586,11 +586,12 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
  function showFrame(i){
   if(i<0||i>=frames.length)return;
   current=i;timeline.value=String(i);const frame=frames[i];
-  frames.forEach((f,k)=>{if(f.overlay)f.overlay.setOpacity(k===i&&f.loaded?1:0)});
-  const timeLabel=product.value==='IMERG'?ecTime(frame.time)+' a '+ecTime(frame.time+1800000):ecTime(frame.time);
+  frames.forEach((f,k)=>{if(f.overlay)f.overlay.setOpacity(k===i&&f.loaded?1:0);if(f.glmLayer){if(k===i&&f.loaded){if(!satMap.hasLayer(f.glmLayer))f.glmLayer.addTo(satMap)}else if(satMap.hasLayer(f.glmLayer))satMap.removeLayer(f.glmLayer)}});
+  const timeLabel=product.value==='GLM'?'Horario consultado: '+ecTime(frame.time):product.value==='IMERG'?ecTime(frame.time)+' a '+ecTime(frame.time+1800000):ecTime(frame.time);
   const label=frame.loaded?timeLabel+' · Ecuador (UTC−5) · '+(i+1)+'/'+frames.length:frame.failed?'Imagen no disponible para '+ecTime(frame.time):'Cargando imagen de '+ecTime(frame.time)+'…';
   document.getElementById('satFrameTime').textContent=label;timeline.setAttribute('aria-valuetext',label);
-  timeTag.replaceChildren();const heading=document.createElement('strong');heading.textContent=product.value==='IMERG'?'Lluvia estimada · IMERG · mm/h':product.value==='13'?'GOES-19 · Infrarrojo':'GOES-19 · GeoColor';timeTag.append(heading,document.createTextNode(label));
+  timeTag.replaceChildren();const heading=document.createElement('strong');heading.textContent=product.value==='GLM'?'Actividad eléctrica · GLM':product.value==='IMERG'?'Lluvia estimada · IMERG · mm/h':product.value==='13'?'GOES-19 · Infrarrojo':'GOES-19 · GeoColor';timeTag.append(heading,document.createTextNode(label));
+  if(product.value==='GLM'&&frame.loaded){const note=document.createElement('div');note.style.marginTop='5px';note.textContent=frame.points?'Puntos GLM representados en el entorno consultado.':'Sin puntos representados en el entorno consultado. No garantiza ausencia de actividad eléctrica.';timeTag.append(note)}
  }
  function step(direction){
   const loaded=frames.map((f,i)=>f.loaded?i:-1).filter(i=>i>=0);if(!loaded.length)return;
@@ -643,34 +644,67 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
    const timer=setTimeout(()=>done(false),25000);overlay.once('load',()=>done(true));overlay.once('error',()=>done(false));overlay.addTo(satMap);
   });
  }
- function renderGLMMode(forceReload=false){
-  const glm=product.value==='GLM';
-  document.getElementById('satGLM').hidden=!glm;
-  for(const el of [document.querySelector('.sat-player'),document.getElementById('satStatus'),document.getElementById('satDescription'),document.getElementById('satMap'),document.querySelector('.sat-key'),document.getElementById('satLegend'),document.getElementById('satStudy'),document.getElementById('satLosRios'),document.querySelector('.sat-check')]){if(el)el.hidden=glm}
-  for(const el of panel.querySelectorAll(':scope > p.sat-caption'))el.hidden=glm;
-  document.getElementById('satRefresh').textContent=glm?'Actualizar GLM':'Actualizar secuencia';
-  if(glm){
-   pause();const frame=document.getElementById('satGLMFrame');
-   if(!frame.getAttribute('src')||forceReload){document.getElementById('satGLMStatus').textContent='Cargando visor oficial de NOAA. Revisa la fecha y hora de las imágenes dentro del visor.';frame.src='https://www.star.nesdis.noaa.gov/goes/sector_band.php?band=EXTENT3&length=12&sat=G19&sector=nsa'}
-  }
-  return glm;
+ async function glmJSON(url){
+  const req=new AbortController(),timeout=setTimeout(()=>req.abort(),30000);
+  try{const r=await fetch(url,{signal:req.signal,cache:'no-cache'});if(!r.ok)throw Error('GLM HTTP '+r.status);return await r.json()}finally{clearTimeout(timeout)}
  }
- document.getElementById('satGLMFrame').addEventListener('load',()=>{document.getElementById('satGLMStatus').textContent='Consulta la fecha de las imágenes y utiliza los controles del visor NOAA. Si no aparece, usa el enlace inferior.'});
+ async function loadGLMFrame(frame,token){
+  try{
+   const params=new URLSearchParams({service:'WFS',version:'2.0.0',request:'GetFeature',typeNames:'postgis:goes_glm_l2_lcfa',outputFormat:'application/json',srsName:'EPSG:4326',count:'20000',viewparams:'dts:'+new Date(frame.time).toISOString()});
+   const data=await glmJSON('https://services.geoglows.org/geoserver/postgis/ows?'+params);if(token!==sequence)return;
+   if(data.type!=='FeatureCollection'||!Array.isArray(data.features))throw Error('GLM format');
+   if(Number(data.numberMatched)>data.features.length)throw Error('GLM truncated');
+   const valid=data.features.filter(f=>{const c=f.geometry?.coordinates;return f.geometry?.type==='Point'&&Array.isArray(c)&&Number.isFinite(c[0])&&Number.isFinite(c[1])&&Math.abs(c[0])<=180&&Math.abs(c[1])<=90});
+   if(valid.length!==data.features.length)throw Error('GLM coordinates');
+   const nearby=valid.filter(f=>imageBounds.contains([f.geometry.coordinates[1],f.geometry.coordinates[0]]));
+   frame.glmLayer=L.geoJSON({type:'FeatureCollection',features:nearby},{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:4,color:'#17252d',weight:1,fillColor:'#ffb900',fillOpacity:1}),onEachFeature:(f,l)=>{const text=document.createElement('span');text.textContent='Grupo óptico GLM · horario consultado '+ecTime(frame.time)+' · Ecuador. No identifica un impacto individual en tierra.';l.bindTooltip(text)}});
+   frame.points=nearby.length;frame.loaded=true;frame.failed=false;
+  }catch(e){if(token!==sequence)return;frame.failed=true;frame.loaded=false}
+  if(token!==sequence)return;
+  updateControls();if(current===frames.indexOf(frame))showFrame(current);
+  status.textContent='Preparando GLM: '+frames.filter(f=>f.loaded).length+' de '+frames.length+' horarios consultados.';
+ }
+ async function refreshGLM(){
+  if(!initMap())return;satMap.invalidateSize({pan:false});
+  const token=++sequence;pause();loading=true;if(controller)controller.abort();
+  frames.forEach(f=>{if(f.overlay)satMap.removeLayer(f.overlay);if(f.glmLayer)satMap.removeLayer(f.glmLayer)});frames=[];current=-1;updateControls();
+  status.classList.remove('rain-delay');status.textContent='Consultando GLM en INAMHI GEOGLOWS…';timeTag.textContent='Consultando horarios GLM…';document.getElementById('satFrameTime').textContent='Consultando horarios…';
+  document.getElementById('satDescription').textContent='Actividad eléctrica GLM georreferenciada, distribuida por INAMHI GEOGLOWS. Los puntos representan grupos ópticos del sensor; no son impactos individuales en tierra ni cantidad de lluvia. La reproducción cambia el horario consultado y conserva los límites y el zoom.';
+  document.getElementById('satLegend').hidden=false;document.getElementById('satLegendImage').hidden=true;
+  document.getElementById('satLegendTitle').textContent='● Puntos amarillos: grupos ópticos GLM';
+  document.getElementById('satLegendNote').textContent='Se representan las detecciones devueltas para cada horario consultado, no un total acumulado de rayos. Sin puntos puede significar que no hay detecciones representadas o que existe falta de cobertura/datos. No garantiza ausencia de tormenta. Los horarios se toman del catálogo GOES de INAMHI; no son la hora individual de cada detección.';
+  try{
+   const req=new AbortController(),timeout=setTimeout(()=>req.abort(),30000);controller=req;let xml;
+   try{const r=await fetch('https://services.geoglows.org/geoserver/goes/wms?service=WMS&version=1.3.0&request=GetCapabilities',{signal:req.signal,cache:'no-cache'});if(!r.ok)throw Error('metadata');xml=await r.text()}finally{clearTimeout(timeout);if(controller===req)controller=null}
+   if(token!==sequence)return;
+   const doc=new DOMParser().parseFromString(xml,'text/xml');let dates=[];
+   for(const layer of doc.getElementsByTagNameNS('*','Layer')){const children=[...layer.children];if(children.find(e=>e.localName==='Name')?.textContent!=='goes_abi_l2_cmipf_13')continue;const dim=children.find(e=>e.localName==='Dimension'&&e.getAttribute('name')==='time');dates=(dim?.textContent||'').split(',').map(t=>Date.parse(t.trim())).filter(Number.isFinite)}
+   dates=[...new Set(dates)].sort((a,b)=>a-b).slice(-13);if(!dates.length)throw Error('dates');
+   frames=dates.map(time=>({time,loaded:false,failed:false,glmLayer:null}));current=frames.length-1;showFrame(current);
+   await loadGLMFrame(frames[current],token);if(token!==sequence)return;
+   const queue=frames.slice(0,-1).reverse();async function worker(){while(queue.length&&token===sequence)await loadGLMFrame(queue.shift(),token)}await Promise.all([worker(),worker(),worker()]);if(token!==sequence)return;
+   loading=false;const n=frames.filter(f=>f.loaded).length;if(!n)throw Error('all');
+   if(!frames[current]?.loaded){const i=frames.map((f,i)=>f.loaded?i:-1).filter(i=>i>=0).pop();if(i!==undefined)showFrame(i)}
+   const lag=Math.max(0,Math.round((Date.now()-dates[dates.length-1])/60000));
+   status.textContent='GLM · INAMHI GEOGLOWS · '+n+' de '+frames.length+' horarios consultados · '+ecTime(dates[0])+' a '+ecTime(dates[dates.length-1])+' · Ecuador (UTC−5). Último horario consultado hace '+lag+' min. '+(n<frames.length?'Algunas consultas fallaron; solo se reproducen las disponibles. ':'')+'Pulsa Reproducir. Un horario sin puntos no confirma ausencia de actividad eléctrica.';updateControls();
+  }catch(e){if(token!==sequence)return;loading=false;status.textContent='No se pudo consultar GLM. No interpretes el mapa vacío como ausencia de actividad eléctrica. Pulsa Actualizar secuencia para volver a consultar.';updateControls()}
+ }
+
  async function refresh(){
   if(!active)return;
-  if(renderGLMMode(true)){sequence++;if(controller)controller.abort();loading=false;return}
+  if(product.value==='GLM'){await refreshGLM();return}
   if(!initMap())return;
   satMap.invalidateSize({pan:false});
   const token=++sequence;pause();loading=true;
   if(controller)controller.abort();
-  frames.forEach(f=>{if(f.overlay)satMap.removeLayer(f.overlay)});frames=[];current=-1;updateControls();
+  frames.forEach(f=>{if(f.overlay)satMap.removeLayer(f.overlay);if(f.glmLayer)satMap.removeLayer(f.glmLayer)});frames=[];current=-1;updateControls();
   document.getElementById('satFrameTime').textContent='Consultando horarios disponibles…';timeTag.textContent='Consultando horarios disponibles…';
   status.textContent='Consultando las imágenes disponibles en NASA GIBS…';
   const ir=product.value==='13',rain=product.value==='IMERG';
   status.classList.toggle('rain-delay',rain);
   document.getElementById('satDescription').textContent=rain?'Estimación de precipitación NASA GPM IMERG: tasa media del intervalo de 30 minutos, en mm/h, con resolución aproximada de 0,1° (unos 11 km en el ecuador). Se publica con varias horas de retraso: no representa la lluvia de este momento. La escala no es un acumulado ni una medición de estación.':ir?'El infrarrojo muestra temperatura de brillo y permite observar nubes de día y de noche. Los colores no representan milímetros de lluvia.':'GeoColor combina una vista similar al color natural durante el día con información infrarroja nocturna. La apariencia cambia entre día y noche.';
   document.getElementById('satLegend').hidden=!(ir||rain);
-  const legend=document.getElementById('satLegendImage');legend.src=rain?'https://gibs.earthdata.nasa.gov/legends/GPM_Precipitation_Rate_H.png':'https://gibs.earthdata.nasa.gov/legends/Clean_Longwave_Infrared_Window_Band_H.png';
+  const legend=document.getElementById('satLegendImage');legend.hidden=false;legend.src=rain?'https://gibs.earthdata.nasa.gov/legends/GPM_Precipitation_Rate_H.png':'https://gibs.earthdata.nasa.gov/legends/Clean_Longwave_Infrared_Window_Band_H.png';
   legend.alt=rain?'Leyenda de precipitación estimada IMERG en mm/h':'Leyenda de temperatura de brillo de la banda 13';
   document.getElementById('satLegendTitle').textContent=rain?'Tasa de precipitación estimada · mm/h':'Escala del producto infrarrojo';
   document.getElementById('satLegendNote').textContent=rain?'Cada color representa una tasa media de precipitación estimada. No es acumulado de 30 minutos: por ejemplo, 10 mm/h durante media hora equivale a 5 mm estimados en ese intervalo. Sin color puede significar ausencia de precipitación representada o falta de datos; comprueba disponibilidad y hora.':'Los colores indican temperatura de brillo; no intensidad de lluvia.';
@@ -694,7 +728,6 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
  function openSatellite(){
   active=true;panel.hidden=false;hiddenElements.forEach(el=>{if(el)el.hidden=true});
   originalTabs.forEach(el=>{el.setAttribute('aria-selected','false');el.tabIndex=-1});tab.setAttribute('aria-selected','true');tab.tabIndex=0;
-  if(renderGLMMode())return;
   if(initMap()){satMap.invalidateSize({pan:false});if(savedView)satMap.setView(savedView.center,savedView.zoom,{animate:false});if(!frames.length&&!loading)refresh()}
  }
  function closeSatellite(){if(satMap)savedView={center:satMap.getCenter(),zoom:satMap.getZoom()};pause();active=false;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
@@ -710,7 +743,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const i=tabs.indexOf(document.activeElement);
   const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;tabs[j].focus();tabs[j].click();
  },true);
- setInterval(()=>{if(active&&product.value!=='GLM'&&!document.hidden&&!playing&&!loading)refresh()},600000);
+ setInterval(()=>{if(active&&!document.hidden&&!playing&&!loading)refresh()},600000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(active&&satMap)satMap.invalidateSize()});
 })();
 
