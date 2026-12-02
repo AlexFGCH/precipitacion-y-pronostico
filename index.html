@@ -114,9 +114,11 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 
 </style><style>
 .status-columns{display:flex;align-items:center;flex-wrap:wrap;gap:10px 0}.status-columns>span{padding:0 24px;border-right:1px solid #b5bdb9}.status-columns>span:first-child{padding-left:0}.status-columns>span:last-child{border-right:0}.status-note{font-size:12px;margin-top:7px;color:#52625b}@media(max-width:650px){.status-columns{display:grid;gap:8px}.status-columns>span{padding:0;border:0}}
+</style><style>
+[hidden]{display:none!important}#satellitePanel{border:1px solid #d4ddd8;padding:20px;margin:14px 0;background:#fff}#satellitePanel h2{margin:0;color:#143f32;font-size:22px}.sat-heading p{margin:8px 0 18px}.sat-controls{display:flex;align-items:end;flex-wrap:wrap;gap:16px}.sat-controls label{display:block;margin-bottom:6px;font-weight:600}.sat-controls select{min-width:260px}.sat-controls button,.sat-controls a{font-size:14px;display:inline-block;padding:11px 14px;border:1px solid #194c3b;border-radius:3px;background:white;color:#194c3b}.sat-controls button{background:#194c3b;color:white;cursor:pointer}.sat-image{background:#101b23;text-align:center}.sat-image img{display:block;max-width:100%;height:auto;margin:auto}.sat-caption{font-size:13px;color:#52625b;line-height:1.6}#satStatus{padding:10px;background:#f2f5f3}#satellitePanel p{line-height:1.6}@media(max-width:600px){#satellitePanel{padding:12px}.sat-controls>div,.sat-controls select{width:100%;min-width:0}}
 </style></head><body>
 <header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p class="direccion">Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
-<main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
+<main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button><button type="button" id="tabSatellite" role="tab" aria-selected="false" aria-controls="satellitePanel" tabindex="-1">Satélite GOES-19</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
 <details class="coverage" id="coverageDetails"><summary><span class="coverage-title" id="coverageSummary">Cobertura territorial</span><span class="coverage-action">Ver detalle</span></summary><section class="stats" aria-label="Cobertura territorial"><div class="stat"><b>68</b><span>Unidades territoriales</span></div><div class="stat"><b>13</b><span>Cantones de Los Ríos</span></div><div class="stat"><b>7</b><span>Cantones de Bolívar</span></div></section></details>
 <div class="layout"><aside class="panel sidebar"><h2>Consulta territorial</h2><div class="filter-field" data-field="observedSource" id="observedField"><label for="observedSource">Precipitación estimada</label><select id="observedSource"><option value="" disabled>Seleccionar estimación…</option><option value="imerg" selected>NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option></select></div><div class="filter-field is-source-hidden" data-field="forecastSource" id="forecastField"><label for="forecastSource">Pronóstico</label><select id="forecastSource"><option value="" selected disabled>Seleccionar pronóstico…</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select></div><p class="source-help" id="sourceHelp">Elige la fuente y el período que deseas consultar.</p><select id="source" hidden aria-hidden="true"><option value="imerg">NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select><div class="filter-field" data-field="date"><label id="dateLabel" for="date">Fecha final del acumulado (07h00)</label><select id="date"><option value="">Cargando disponibilidad…</option></select></div><div class="filter-field" data-field="province"><label for="province">Provincia</label><select id="province"><option value="">Todas las provincias</option></select></div><div class="filter-field" data-field="search"><label for="search">Buscar cantón</label><input id="search" type="search" placeholder="Nombre o código del cantón" value="" autocomplete="off"></div>
 
@@ -125,7 +127,17 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 <details id="cantonesMovil" class="cantones-lista" open><summary>Seleccionar cantón</summary><div id="list" aria-label="Cantones encontrados"></div></details><button id="reset" type="button">Ver toda el área</button></aside>
 <section class="mapwrap" aria-label="Mapa interactivo"><div id="map"></div></section></div>
 <section class="panel details" id="details" aria-live="polite"><h2>Selecciona un cantón</h2><div class="subtle">Haz clic en el mapa o en el listado para consultar sus datos de precipitación.</div></section>
-<footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
+<section id="satellitePanel" hidden aria-labelledby="satelliteTitle">
+<div class="sat-heading"><div><h2 id="satelliteTitle">Monitoreo satelital GOES-19</h2><p>Vista regional del norte de Sudamérica, incluido Ecuador · NOAA / NESDIS / STAR</p></div></div>
+<div class="sat-controls"><div><label for="satProduct">Producto satelital</label><select id="satProduct"><option value="13">Infrarrojo · Banda 13</option><option value="GEOCOLOR">GeoColor · Vista de las nubes</option></select></div><button type="button" id="satRefresh">Actualizar imagen</button><a id="satAnimation" target="_blank" rel="noopener noreferrer">Ver animación en NOAA</a><a id="satOriginal" target="_blank" rel="noopener noreferrer">Abrir imagen original</a></div>
+<p id="satDescription">El infrarrojo permite observar las nubes de día y de noche. La escala muestra temperatura de brillo; no representa milímetros de lluvia.</p>
+<p id="satStatus" role="status" aria-live="polite">Selecciona la pestaña para cargar la imagen de NOAA.</p>
+<div class="sat-image"><img id="satImage" alt="Imagen satelital regional de GOES-19" hidden></div>
+<p class="sat-caption">La fecha y hora de captura están impresas en la imagen en UTC. Para la hora de Ecuador continental, resta 5 horas. La hora de consulta indica cuándo se descargó la imagen, no cuándo fue capturada. Verifica siempre la fecha de captura.</p>
+<p>Consulta automática cada 10 minutos mientras esta pestaña esté visible. Puede existir retraso en la publicación de NOAA.</p>
+<p><strong>Interpretación:</strong> esta vista sirve para observar la distribución y evolución de las nubes. Por sí sola no confirma lluvia en superficie ni define niveles de amenaza. Para acumulados por cantón, consulta Precipitación.</p>
+<p class="sat-caption">Imágenes: NOAA / NESDIS / STAR. GeoColor: CIRA / NOAA.</p>
+</section><footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/mapa-publico/mapa-publico.js?v=alineacion-8"></script>
 <script>
@@ -515,4 +527,47 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
  showMode(forecast.value?'forecast':'observed');
 })();
 </script>
-</body></html>
+<script>
+(()=>{
+ const tab=document.getElementById('tabSatellite'),panel=document.getElementById('satellitePanel');
+ const originalTabs=[document.getElementById('tabObserved'),document.getElementById('tabForecast')];
+ const image=document.getElementById('satImage'),status=document.getElementById('satStatus'),product=document.getElementById('satProduct');
+ let active=false,sequence=0;
+ const hiddenElements=[document.getElementById('weatherStatus'),document.getElementById('coverageDetails'),document.querySelector('.layout'),document.getElementById('details')];
+ function imageURL(){return 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/nsa/'+product.value+'/1800x1080.jpg'}
+ function refresh(){
+  if(!active)return;
+  const token=++sequence,band=product.value;
+  status.textContent='Consultando la imagen publicada por NOAA…';
+  document.getElementById('satAnimation').href='https://www.star.nesdis.noaa.gov/GOES/sector_band.php?sat=G19&sector=nsa&band='+band+'&length=12';
+  document.getElementById('satOriginal').href=imageURL();
+  document.getElementById('satDescription').textContent=band==='13'?'El infrarrojo permite observar las nubes de día y de noche. La escala muestra temperatura de brillo; no representa milímetros de lluvia.':'GeoColor combina una vista similar al color natural durante el día con información infrarroja nocturna. La apariencia cambia entre día y noche.';
+  const pending=new Image();
+  pending.onload=()=>{
+   if(token!==sequence)return;
+   image.src=pending.src;image.hidden=false;
+   image.alt='GOES-19 · '+(band==='13'?'Infrarrojo, banda 13':'GeoColor')+' · Norte de Sudamérica, incluido Ecuador';
+   status.textContent='Imagen recibida. Consulta: '+new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}).format(new Date())+' · hora Ecuador (UTC−5). Revisa la fecha de captura impresa en la imagen.';
+  };
+  pending.onerror=()=>{if(token!==sequence)return;image.hidden=true;status.textContent='No se pudo cargar la imagen de NOAA. Pulsa Actualizar imagen o abre la animación oficial.'};
+  pending.src=imageURL()+'?consulta='+Date.now();
+ }
+ function openSatellite(){
+  active=true;panel.hidden=false;hiddenElements.forEach(el=>{if(el)el.hidden=true});
+  originalTabs.forEach(el=>{el.setAttribute('aria-selected','false');el.tabIndex=-1});tab.setAttribute('aria-selected','true');tab.tabIndex=0;refresh();
+ }
+ function closeSatellite(){active=false;sequence++;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
+ tab.addEventListener('click',openSatellite);
+ originalTabs.forEach(el=>el.addEventListener('click',closeSatellite));
+ document.getElementById('satRefresh').addEventListener('click',refresh);product.addEventListener('change',()=>{image.hidden=true;refresh()});
+ const tabs=[...originalTabs,tab];
+ document.querySelector('.product-tabs').addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();event.stopImmediatePropagation();const i=tabs.indexOf(document.activeElement);
+  const j=event.key==='Home'?0:event.key==='End'?2:(i+(event.key==='ArrowRight'?1:2))%3;
+  tabs[j].focus();tabs[j].click();
+ },true);
+ setInterval(()=>{if(active&&!document.hidden)refresh()},600000);
+ document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden)refresh()});
+})();
+</script></body></html>
