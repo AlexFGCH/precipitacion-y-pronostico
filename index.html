@@ -116,6 +116,8 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .status-columns{display:flex;align-items:center;flex-wrap:wrap;gap:10px 0}.status-columns>span{padding:0 24px;border-right:1px solid #b5bdb9}.status-columns>span:first-child{padding-left:0}.status-columns>span:last-child{border-right:0}.status-note{font-size:12px;margin-top:7px;color:#52625b}@media(max-width:650px){.status-columns{display:grid;gap:8px}.status-columns>span{padding:0;border:0}}
 </style><style>
 [hidden]{display:none!important}#satellitePanel{border:1px solid #d4ddd8;padding:20px;margin:14px 0;background:#fff}#satellitePanel h2{margin:0;color:#143f32;font-size:22px}.sat-heading p{margin:8px 0 18px}.sat-controls{display:flex;align-items:end;flex-wrap:wrap;gap:16px}.sat-controls label{display:block;margin-bottom:6px;font-weight:600}.sat-controls select{min-width:260px}.sat-controls button,.sat-controls a{font-size:14px;display:inline-block;padding:11px 14px;border:1px solid #194c3b;border-radius:3px;background:white;color:#194c3b}.sat-controls button{background:#194c3b;color:white;cursor:pointer}.sat-image{background:#101b23;text-align:center}.sat-image img{display:block;max-width:100%;height:auto;margin:auto}.sat-caption{font-size:13px;color:#52625b;line-height:1.6}#satStatus{padding:10px;background:#f2f5f3}#satellitePanel p{line-height:1.6}@media(max-width:600px){#satellitePanel{padding:12px}.sat-controls>div,.sat-controls select{width:100%;min-width:0}}
+</style><style>
+#satMap{height:620px;min-height:360px;background:#1b242b;border:1px solid #64746b;border-radius:3px}#satellitePanel .sat-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}#satellitePanel .sat-controls button,#satellitePanel .sat-player button{width:auto;margin:0;flex:none}#satellitePanel .sat-controls select{width:auto;min-width:245px}#satellitePanel .sat-check{display:flex;align-items:center;gap:8px;font-weight:400;padding:10px 0}#satellitePanel input[type=checkbox]{width:auto;margin:0}.sat-player{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px;background:#f2f5f3;border:1px solid #d4ddd8;margin-top:12px}.sat-player button{padding:10px 15px;background:#194c3b;color:white;border:1px solid #194c3b;border-radius:3px;cursor:pointer}.sat-player button:disabled{opacity:.45;cursor:default}.sat-player select{width:auto;min-width:100px;margin:0}.sat-time-label{margin-left:auto;font-weight:600}.sat-player input[type=range]{width:100%;padding:0;accent-color:#194c3b}.sat-player output{font-size:16px;font-weight:600;color:#143f32;min-height:22px}.sat-key{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 0;font-size:14px}.sat-key>span{display:flex;align-items:center;gap:7px}.sat-line{width:25px;border-top:3px solid #fff;box-shadow:0 0 0 1px #27343d}.sat-line.sat-gold{border-top-color:#ffdc59}#satLegend{padding:12px;border:1px solid #d4ddd8;font-size:14px}#satLegendImage{max-width:100%;height:auto;display:block;margin:8px 0}#satMap .leaflet-tooltip{font-size:14px}.sat-time-tag{padding:9px 12px;background:rgba(255,255,255,.94);border:1px solid #53665a;color:#143f32;max-width:265px;font-size:14px;font-weight:600}.sat-time-tag strong{display:block;margin-bottom:3px}@media(max-width:650px){#satMap{height:480px}.sat-time-label{margin-left:0}#satellitePanel .sat-controls select{width:100%;min-width:0}.sat-player{gap:8px;padding:10px}.sat-player button{padding:9px 11px}.sat-time-tag{max-width:200px;font-size:12px}}
 </style></head><body>
 <header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p class="direccion">Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
 <main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button><button type="button" id="tabSatellite" role="tab" aria-selected="false" aria-controls="satellitePanel" tabindex="-1">Satélite GOES-19</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
@@ -128,15 +130,31 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 <section class="mapwrap" aria-label="Mapa interactivo"><div id="map"></div></section></div>
 <section class="panel details" id="details" aria-live="polite"><h2>Selecciona un cantón</h2><div class="subtle">Haz clic en el mapa o en el listado para consultar sus datos de precipitación.</div></section>
 <section id="satellitePanel" hidden aria-labelledby="satelliteTitle">
-<div class="sat-heading"><div><h2 id="satelliteTitle">Monitoreo satelital GOES-19</h2><p>Vista regional del norte de Sudamérica, incluido Ecuador · NOAA / NESDIS / STAR</p></div></div>
-<div class="sat-controls"><div><label for="satProduct">Producto satelital</label><select id="satProduct"><option value="13">Infrarrojo · Banda 13</option><option value="GEOCOLOR">GeoColor · Vista de las nubes</option></select></div><button type="button" id="satRefresh">Actualizar imagen</button><a id="satAnimation" target="_blank" rel="noopener noreferrer">Ver animación en NOAA</a><a id="satOriginal" target="_blank" rel="noopener noreferrer">Abrir imagen original</a></div>
-<p id="satDescription">El infrarrojo permite observar las nubes de día y de noche. La escala muestra temperatura de brillo; no representa milímetros de lluvia.</p>
-<p id="satStatus" role="status" aria-live="polite">Selecciona la pestaña para cargar la imagen de NOAA.</p>
-<div class="sat-image"><img id="satImage" alt="Imagen satelital regional de GOES-19" hidden></div>
-<p class="sat-caption">La fecha y hora de captura están impresas en la imagen en UTC. Para la hora de Ecuador continental, resta 5 horas. La hora de consulta indica cuándo se descargó la imagen, no cuándo fue capturada. Verifica siempre la fecha de captura.</p>
-<p>Consulta automática cada 10 minutos mientras esta pestaña esté visible. Puede existir retraso en la publicación de NOAA.</p>
-<p><strong>Interpretación:</strong> esta vista sirve para observar la distribución y evolución de las nubes. Por sí sola no confirma lluvia en superficie ni define niveles de amenaza. Para acumulados por cantón, consulta Precipitación.</p>
-<p class="sat-caption">Imágenes: NOAA / NESDIS / STAR. GeoColor: CIRA / NOAA.</p>
+<h2 id="satelliteTitle">Monitoreo satelital GOES-19</h2>
+<p>Imágenes de GOES-East / ABI · Distribución NASA GIBS · Límites del área de estudio</p>
+<div class="sat-controls">
+<div><label for="satProduct">Producto satelital</label><select id="satProduct"><option value="13">Infrarrojo · Banda 13</option><option value="GEOCOLOR">GeoColor · Vista de las nubes</option></select></div>
+<button type="button" id="satRefresh">Actualizar secuencia</button>
+<button type="button" id="satStudy">Toda el área de estudio</button>
+<button type="button" id="satLosRios">Centrar Los Ríos</button>
+<label class="sat-check"><input type="checkbox" id="satBoundaries" checked> Mostrar límites cantonales</label>
+</div>
+<p id="satDescription">El infrarrojo muestra temperatura de brillo y permite observar nubes de día y de noche. Los colores no representan milímetros de lluvia.</p>
+<div class="sat-player" role="group" aria-label="Controles de animación satelital">
+<button type="button" id="satPrevious" aria-label="Imagen anterior" disabled>Anterior</button>
+<button type="button" id="satPlay" disabled>Reproducir</button>
+<button type="button" id="satNext" aria-label="Imagen siguiente" disabled>Siguiente</button>
+<label for="satSpeed">Velocidad</label><select id="satSpeed"><option value="1200">Lenta</option><option value="700" selected>Normal</option><option value="350">Rápida</option></select>
+<label class="sat-time-label" for="satTimeline">Hora de la imagen</label><input id="satTimeline" type="range" min="0" max="0" value="0" disabled aria-label="Seleccionar imagen de la secuencia">
+<output id="satFrameTime" for="satTimeline">Sin imagen cargada</output>
+</div>
+<p id="satStatus" role="status" aria-live="polite">Abre esta pestaña para consultar las imágenes disponibles.</p>
+<div id="satMap" role="region" aria-label="Mapa satelital con zoom y límites cantonales"></div>
+<div class="sat-key"><span><i class="sat-line sat-gold"></i> Cantones de Los Ríos</span><span><i class="sat-line"></i> Otros cantones del área de estudio</span><span>Acércate con +/− o con la rueda del ratón; arrastra para desplazarte.</span></div>
+<div id="satLegend" hidden><strong>Escala del producto infrarrojo</strong><img id="satLegendImage" alt="Leyenda de temperatura de brillo de la banda 13"><span>Los colores indican temperatura de brillo; no intensidad de lluvia.</span></div>
+<p class="sat-caption">La secuencia abarca hasta las últimas 2 horas publicadas por el proveedor. Se usan únicamente horarios disponibles; puede haber saltos o imágenes que no carguen. La hora de cada imagen se muestra en Ecuador continental (UTC−5). Las imágenes pueden publicarse con retraso.</p>
+<p class="sat-caption">Los límites corresponden a las mismas 68 unidades territoriales de tu monitor; no constituyen una delimitación de cuenca. El zoom amplía la imagen sin aumentar su detalle original. La posición aparente de nubes altas puede desplazarse por el ángulo de observación del satélite.</p>
+<p class="sat-caption">Imágenes: NOAA / GOES-East / ABI, distribuidas por NASA GIBS. GeoColor: CIRA / NOAA. Esta vista permite observar nubosidad; por sí sola no confirma lluvia en superficie ni determina niveles de amenaza.</p>
 </section><footer class="pie-institucional"><div class="credito-prefectura"><img src="assets/sello-prefectura.png" alt="Sello de la Prefectura de Los Ríos" width="76" height="76"><div><strong>Prefectura de Los Ríos</strong><br>Dirección de Gestión de Riego, Drenaje y Dragado<br>Desarrollado por Ing. Agr. Alex Guamán</div></div><p>Cartografía base: © OpenStreetMap contributors.</p></footer></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/mapa-publico/mapa-publico.js?v=alineacion-8"></script>
@@ -531,43 +549,145 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
 (()=>{
  const tab=document.getElementById('tabSatellite'),panel=document.getElementById('satellitePanel');
  const originalTabs=[document.getElementById('tabObserved'),document.getElementById('tabForecast')];
- const image=document.getElementById('satImage'),status=document.getElementById('satStatus'),product=document.getElementById('satProduct');
- let active=false,sequence=0;
  const hiddenElements=[document.getElementById('weatherStatus'),document.getElementById('coverageDetails'),document.querySelector('.layout'),document.getElementById('details')];
- function imageURL(){return 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/nsa/'+product.value+'/1800x1080.jpg'}
- function refresh(){
-  if(!active)return;
-  const token=++sequence,band=product.value;
-  status.textContent='Consultando la imagen publicada por NOAA…';
-  document.getElementById('satAnimation').href='https://www.star.nesdis.noaa.gov/GOES/sector_band.php?sat=G19&sector=nsa&band='+band+'&length=12';
-  document.getElementById('satOriginal').href=imageURL();
-  document.getElementById('satDescription').textContent=band==='13'?'El infrarrojo permite observar las nubes de día y de noche. La escala muestra temperatura de brillo; no representa milímetros de lluvia.':'GeoColor combina una vista similar al color natural durante el día con información infrarroja nocturna. La apariencia cambia entre día y noche.';
-  const pending=new Image();
-  pending.onload=()=>{
-   if(token!==sequence)return;
-   image.src=pending.src;image.hidden=false;
-   image.alt='GOES-19 · '+(band==='13'?'Infrarrojo, banda 13':'GeoColor')+' · Norte de Sudamérica, incluido Ecuador';
-   status.textContent='Imagen recibida. Consulta: '+new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}).format(new Date())+' · hora Ecuador (UTC−5). Revisa la fecha de captura impresa en la imagen.';
-  };
-  pending.onerror=()=>{if(token!==sequence)return;image.hidden=true;status.textContent='No se pudo cargar la imagen de NOAA. Pulsa Actualizar imagen o abre la animación oficial.'};
-  pending.src=imageURL()+'?consulta='+Date.now();
+ const product=document.getElementById('satProduct'),status=document.getElementById('satStatus'),timeline=document.getElementById('satTimeline'),play=document.getElementById('satPlay');
+ const endpoint='https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi';
+ const names={'13':'GOES-East_ABI_Band13_Clean_Infrared',GEOCOLOR:'GOES-East_ABI_GeoColor'};
+ let active=false,sequence=0,satMap,outline,shadow,studyBounds,imageBounds,riosBounds,timeTag,savedView;
+ let frames=[],current=-1,playing=false,playTimer=null,capabilityCache=null,cacheTime=0,controller=null,loading=false;
+ const ecTime=ms=>new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms));
+ function pause(){playing=false;clearTimeout(playTimer);playTimer=null;play.textContent='Reproducir';play.setAttribute('aria-pressed','false')}
+ function initMap(){
+  if(satMap)return true;
+  if(!window.L||typeof CANTONES==='undefined'){status.textContent='No se pudo iniciar el mapa. Comprueba tu conexión y pulsa Actualizar secuencia.';return false}
+  satMap=L.map('satMap',{minZoom:5,maxZoom:11,scrollWheelZoom:true,zoomControl:true});
+  satMap.createPane('satImagery');satMap.getPane('satImagery').style.zIndex=300;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(satMap);
+  satMap.attributionControl.addAttribution('NOAA / GOES-East / ABI · NASA GIBS · GeoColor: CIRA / NOAA');
+  shadow=L.geoJSON(CANTONES,{style:{color:'#142329',weight:4.5,opacity:.9,fill:false},interactive:false}).addTo(satMap);
+  outline=L.geoJSON(CANTONES,{style:f=>({color:f.properties.provincia==='LOS RÍOS'?'#ffdc59':'#ffffff',weight:f.properties.provincia==='LOS RÍOS'?2.1:1.2,opacity:1,fill:false}),onEachFeature:(f,l)=>{const content=document.createElement('span');content.textContent=f.properties.canton+' · '+f.properties.provincia;l.bindTooltip(content,{sticky:true})}}).addTo(satMap);
+  studyBounds=outline.getBounds();imageBounds=studyBounds.pad(.7);
+  riosBounds=L.geoJSON({type:'FeatureCollection',features:CANTONES.features.filter(f=>f.properties.provincia==='LOS RÍOS')}).getBounds();
+  satMap.setMaxBounds(imageBounds.pad(.05));satMap.fitBounds(studyBounds,{padding:[35,35],maxZoom:8});
+  const tag=L.control({position:'topright'});tag.onAdd=()=>{timeTag=L.DomUtil.create('div','sat-time-tag');timeTag.textContent='Consultando secuencia…';L.DomEvent.disableClickPropagation(timeTag);return timeTag};tag.addTo(satMap);
+  L.control.scale({imperial:false}).addTo(satMap);return true;
+ }
+ function frameURL(time){
+  const sw=L.CRS.EPSG3857.project(imageBounds.getSouthWest()),ne=L.CRS.EPSG3857.project(imageBounds.getNorthEast());
+  const width=1000,height=Math.min(1400,Math.max(400,Math.round(width*(ne.y-sw.y)/(ne.x-sw.x))));
+  const q=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:names[product.value],styles:'',format:'image/png',transparent:'true',srs:'EPSG:3857',bbox:[sw.x,sw.y,ne.x,ne.y].join(','),width:String(width),height:String(height),time:new Date(time).toISOString().replace('.000Z','Z')});
+  return endpoint+'?'+q;
+ }
+ function updateControls(){
+  const n=frames.filter(f=>f.loaded).length;
+  play.disabled=n<2;document.getElementById('satPrevious').disabled=n<2;document.getElementById('satNext').disabled=n<2;
+  timeline.disabled=n===0;timeline.max=String(Math.max(0,frames.length-1));
+ }
+ function showFrame(i){
+  if(i<0||i>=frames.length)return;
+  current=i;timeline.value=String(i);const frame=frames[i];
+  frames.forEach((f,k)=>{if(f.overlay)f.overlay.setOpacity(k===i&&f.loaded?1:0)});
+  const label=frame.loaded?ecTime(frame.time)+' · Ecuador (UTC−5) · '+(i+1)+'/'+frames.length:frame.failed?'Imagen no disponible para '+ecTime(frame.time):'Cargando imagen de '+ecTime(frame.time)+'…';
+  document.getElementById('satFrameTime').textContent=label;timeline.setAttribute('aria-valuetext',label);
+  timeTag.replaceChildren();const heading=document.createElement('strong');heading.textContent=product.value==='13'?'GOES-19 · Infrarrojo':'GOES-19 · GeoColor';timeTag.append(heading,document.createTextNode(label));
+ }
+ function step(direction){
+  const loaded=frames.map((f,i)=>f.loaded?i:-1).filter(i=>i>=0);if(!loaded.length)return;
+  const p=loaded.indexOf(current);showFrame(loaded[(p+direction+loaded.length)%loaded.length]);
+ }
+ function schedulePlay(){clearTimeout(playTimer);if(playing&&active)playTimer=setTimeout(()=>{step(1);schedulePlay()},Number(document.getElementById('satSpeed').value))}
+ function togglePlay(){if(playing){pause();return}if(frames.filter(f=>f.loaded).length<2)return;playing=true;play.textContent='Pausar';play.setAttribute('aria-pressed','true');schedulePlay()}
+ function advertisedTimes(text,latest){
+  const cutoff=latest-2*3600000,times=new Set();
+  for(const part of text.split(',')){
+   const [a,b,period]=part.trim().split('/'),start=Date.parse(a),end=b?Date.parse(b):start;
+   if(!Number.isFinite(start)||!Number.isFinite(end)||end<cutoff)continue;
+   const m=period?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+   const interval=m?((Number(m[1]||0)*60+Number(m[2]||0))*60+Number(m[3]||0))*1000:600000;
+   if(!interval)continue;
+   let t=start+Math.max(0,Math.ceil((cutoff-start)/interval))*interval;
+   for(;t<=Math.min(end,latest);t+=interval)times.add(t);
+  }
+  return [...times].sort((a,b)=>a-b).slice(-13);
+ }
+ async function capabilities(){
+  if(capabilityCache&&Date.now()-cacheTime<300000)return capabilityCache;
+  const requestController=new AbortController();controller=requestController;const timeout=setTimeout(()=>requestController.abort(),30000);
+  try{
+   const r=await fetch(endpoint+'?service=WMS&version=1.3.0&request=GetCapabilities',{signal:requestController.signal,cache:'no-cache'});if(!r.ok)throw Error('metadata');
+   const doc=new DOMParser().parseFromString(await r.text(),'text/xml');if(doc.querySelector('parsererror'))throw Error('xml');
+   const data={};for(const layer of doc.getElementsByTagNameNS('*','Layer')){
+    const children=[...layer.children],name=children.find(e=>e.localName==='Name')?.textContent;
+    if(!Object.values(names).includes(name))continue;
+    const dim=children.find(e=>e.localName==='Dimension'&&e.getAttribute('name')==='time');if(!dim)continue;
+    const latest=Date.parse(dim.getAttribute('default'));if(!Number.isFinite(latest))continue;
+    const times=advertisedTimes(dim.textContent,latest);if(times.length)data[name]={latest,times};
+   }
+   capabilityCache=data;cacheTime=Date.now();return data;
+  }finally{clearTimeout(timeout);if(controller===requestController)controller=null}
+ }
+ function loadFrame(frame,token){
+  return new Promise(resolve=>{
+   if(token!==sequence){resolve();return}
+   const overlay=L.imageOverlay(frameURL(frame.time),imageBounds,{pane:'satImagery',opacity:0,interactive:false});frame.overlay=overlay;
+   let finished=false;const done=ok=>{if(finished)return;finished=true;clearTimeout(timer);
+    if(token!==sequence){if(satMap.hasLayer(overlay))satMap.removeLayer(overlay);resolve();return}
+    frame.loaded=ok;frame.failed=!ok;if(!ok)satMap.removeLayer(overlay);
+    updateControls();if(current===frames.indexOf(frame))showFrame(current);
+    if(current<0&&ok)showFrame(frames.indexOf(frame));
+    const n=frames.filter(f=>f.loaded).length;
+    if(loading)status.textContent='Preparando secuencia: '+n+' de '+frames.length+' imágenes cargadas. Puedes explorar el mapa mientras carga.';
+    resolve();
+   };
+   const timer=setTimeout(()=>done(false),25000);overlay.once('load',()=>done(true));overlay.once('error',()=>done(false));overlay.addTo(satMap);
+  });
+ }
+ async function refresh(){
+  if(!active||!initMap())return;
+  const token=++sequence;pause();loading=true;
+  if(controller)controller.abort();
+  frames.forEach(f=>{if(f.overlay)satMap.removeLayer(f.overlay)});frames=[];current=-1;updateControls();
+  document.getElementById('satFrameTime').textContent='Consultando horarios disponibles…';timeTag.textContent='Consultando horarios disponibles…';
+  status.textContent='Consultando las imágenes disponibles en NASA GIBS…';
+  const ir=product.value==='13';document.getElementById('satDescription').textContent=ir?'El infrarrojo muestra temperatura de brillo y permite observar nubes de día y de noche. Los colores no representan milímetros de lluvia.':'GeoColor combina una vista similar al color natural durante el día con información infrarroja nocturna. La apariencia cambia entre día y noche.';
+  document.getElementById('satLegend').hidden=!ir;document.getElementById('satLegendImage').src='https://gibs.earthdata.nasa.gov/legends/Clean_Longwave_Infrared_Window_Band_H.png';
+  try{
+   const metadata=await capabilities();if(token!==sequence)return;
+   const info=metadata[names[product.value]];if(!info?.times.length)throw Error('empty');
+   frames=info.times.map(time=>({time,loaded:false,failed:false,overlay:null}));
+   current=frames.length-1;timeline.max=String(frames.length-1);showFrame(current);
+   await loadFrame(frames[current],token);if(token!==sequence)return;
+   const queue=frames.slice(0,-1).reverse();
+   async function worker(){while(queue.length&&token===sequence)await loadFrame(queue.shift(),token)}
+   await Promise.all([worker(),worker(),worker()]);if(token!==sequence)return;
+   loading=false;const loaded=frames.filter(f=>f.loaded).length;
+   if(!frames[current]?.loaded){const last=frames.map((f,i)=>f.loaded?i:-1).filter(i=>i>=0).pop();if(last!==undefined)showFrame(last)}
+   if(!loaded)throw Error('images');
+   const lag=Math.max(0,Math.round((Date.now()-info.latest)/60000));
+   status.textContent='Secuencia lista: '+loaded+' de '+frames.length+' imágenes · '+ecTime(frames[0].time)+' a '+ecTime(frames[frames.length-1].time)+' · hora Ecuador. Última imagen publicada hace '+lag+' min.'+(loaded<frames.length?' Algunas imágenes no cargaron; la reproducción usa las disponibles.':'')+' Pulsa Reproducir para ver la evolución.';
+   updateControls();
+  }catch(e){if(token!==sequence)return;loading=false;status.textContent='No se pudo completar la consulta satelital. Comprueba la conexión y pulsa Actualizar secuencia. No se muestran imágenes de ejemplo.';updateControls()}
  }
  function openSatellite(){
   active=true;panel.hidden=false;hiddenElements.forEach(el=>{if(el)el.hidden=true});
-  originalTabs.forEach(el=>{el.setAttribute('aria-selected','false');el.tabIndex=-1});tab.setAttribute('aria-selected','true');tab.tabIndex=0;refresh();
+  originalTabs.forEach(el=>{el.setAttribute('aria-selected','false');el.tabIndex=-1});tab.setAttribute('aria-selected','true');tab.tabIndex=0;
+  if(initMap()){satMap.invalidateSize({pan:false});if(savedView)satMap.setView(savedView.center,savedView.zoom,{animate:false});if(!frames.length&&!loading)refresh()}
  }
- function closeSatellite(){active=false;sequence++;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
- tab.addEventListener('click',openSatellite);
- originalTabs.forEach(el=>el.addEventListener('click',closeSatellite));
- document.getElementById('satRefresh').addEventListener('click',refresh);product.addEventListener('change',()=>{image.hidden=true;refresh()});
- const tabs=[...originalTabs,tab];
- document.querySelector('.product-tabs').addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  event.preventDefault();event.stopImmediatePropagation();const i=tabs.indexOf(document.activeElement);
-  const j=event.key==='Home'?0:event.key==='End'?2:(i+(event.key==='ArrowRight'?1:2))%3;
-  tabs[j].focus();tabs[j].click();
+ function closeSatellite(){if(satMap)savedView={center:satMap.getCenter(),zoom:satMap.getZoom()};pause();active=false;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
+ tab.addEventListener('click',openSatellite);originalTabs.forEach(el=>el.addEventListener('click',closeSatellite));
+ document.getElementById('satRefresh').addEventListener('click',refresh);product.addEventListener('change',refresh);
+ document.getElementById('satStudy').addEventListener('click',()=>{if(initMap())satMap.fitBounds(studyBounds,{padding:[35,35],maxZoom:8})});
+ document.getElementById('satLosRios').addEventListener('click',()=>{if(initMap())satMap.fitBounds(riosBounds,{padding:[40,40],maxZoom:9})});
+ document.getElementById('satBoundaries').addEventListener('change',e=>{if(!initMap())return;for(const layer of [shadow,outline]){if(e.target.checked)layer.addTo(satMap);else satMap.removeLayer(layer)}});
+ play.addEventListener('click',togglePlay);document.getElementById('satSpeed').addEventListener('change',schedulePlay);
+ document.getElementById('satPrevious').addEventListener('click',()=>{pause();step(-1)});document.getElementById('satNext').addEventListener('click',()=>{pause();step(1)});
+ timeline.addEventListener('input',()=>{pause();showFrame(Number(timeline.value))});
+ const tabs=[...originalTabs,tab];document.querySelector('.product-tabs').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const i=tabs.indexOf(document.activeElement);
+  const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;tabs[j].focus();tabs[j].click();
  },true);
- setInterval(()=>{if(active&&!document.hidden)refresh()},600000);
- document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden)refresh()});
+ setInterval(()=>{if(active&&!document.hidden&&!playing&&!loading)refresh()},600000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(active&&satMap)satMap.invalidateSize()});
 })();
+
 </script></body></html>
