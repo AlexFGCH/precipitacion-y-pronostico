@@ -112,6 +112,8 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 }
 @media(max-width:480px){header.encabezado-institucional{align-items:flex-start;gap:12px}.marca-prefectura{width:104px;max-width:27%;margin-top:3px}.encabezado-texto h1{font-size:20px}.encabezado-texto .direccion{font-size:12px}.encabezado-texto .autor-institucional{font-size:12px;line-height:1.35}.sidebar{grid-template-columns:1fr}.filter-field{grid-column:1/-1}.notice{font-size:13px}.coverage-title{font-size:13px}.product-tabs{gap:12px}#map{min-height:410px}}
 
+</style><style>
+.status-columns{display:flex;align-items:center;flex-wrap:wrap;gap:10px 0}.status-columns>span{padding:0 24px;border-right:1px solid #b5bdb9}.status-columns>span:first-child{padding-left:0}.status-columns>span:last-child{border-right:0}.status-note{font-size:12px;margin-top:7px;color:#52625b}@media(max-width:650px){.status-columns{display:grid;gap:8px}.status-columns>span{padding:0;border:0}}
 </style></head><body>
 <header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p class="direccion">Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
 <main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
@@ -364,7 +366,25 @@ document.getElementById('reset').addEventListener(
    rainLayer=L.imageOverlay(urlDatos(d.imagen)+'?generado='+encodeURIComponent(d.generado),d.bounds,{pane:'rain',opacity:0.85,interactive:false}).addTo(map);
    rainLayer.on('error',()=>{if(token===requestId)status.textContent='No pudo cargarse la imagen del acumulado. Revisa la publicación.'});rainLegend.addTo(map);
    if(d.tipo==='pronostico'){const names=(d.destacados||[]).map(p=>esc(p.canton)+' ('+esc(p.provincia)+')');document.getElementById('details').innerHTML='<h2>Cantones donde se prevé mayor precipitación</h2><p>'+(names.join(' · ')||'No se identificaron cantones con lluvia prevista y cobertura completa.')+'</p><p class="subtle">Comparación por media territorial entre los cantones del área de estudio. Selecciona un cantón para consultar su posición relativa. Los colores cambian con cada fecha; no son niveles de amenaza.</p>';}
-   status.textContent=d.fuente+' · '+periodText(d)+' · Procesado: '+d.generado.slice(0,16).replace('T',' ')+' (UTC-5).'+(lastState&&lastState.estado!=='completo'?' Se muestra el último período disponible.':'');
+   const fullStatus=d.fuente+' · '+periodText(d)+' · Procesado: '+d.generado.slice(0,16).replace('T',' ')+' (UTC-5).'+(lastState&&lastState.estado!=='completo'?' Se muestra el último período disponible.':'');
+   function fechaFranja(value){
+    if(!value)return '';
+    let local=String(value);
+    if(/(?:Z|[+-]\d{2}:?\d{2})$/.test(local)){
+     const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(local));
+     const get=key=>parts.find(p=>p.type===key)?.value;
+     local=get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');
+    }
+    const m=local.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if(!m)return local;
+    return m[3]+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(m[2])-1]+', '+m[4]+'h'+m[5];
+   }
+   const shortPeriod=d.inicio&&d.fin?fechaFranja(d.inicio)+' – '+fechaFranja(d.fin):periodText(d);
+   status.title=fullStatus;
+   status.innerHTML='<div class="status-columns"><span><strong>Fuente:</strong> '+esc(d.fuente)+'</span><span><strong>Periodo:</strong> '+esc(shortPeriod)+'</span><span>Hora Ecuador (UTC−5)</span></div>';
+   const additional=[src.value==='pdir'?estadoPDIR(d):'',d.tipo==='pronostico'?periodText(d):'',lastState&&lastState.estado!=='completo'?'Se muestra el último período disponible.':''].filter(Boolean).join(' · ');
+   if(additional){const note=document.createElement('div');note.className='status-note';note.textContent=additional;status.appendChild(note);}
+
   }catch(e){if(token===requestId){clearRain();status.textContent='No se pudo cargar el acumulado seleccionado. No se mostrarán valores de ejemplo.';}}
  }
  function setDates() {
