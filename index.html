@@ -554,7 +554,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
  const endpoint='https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi';
  const names={'13':'GOES-East_ABI_Band13_Clean_Infrared'};
  let active=false,sequence=0,satMap,outline,shadow,studyBounds,imageBounds,riosBounds,timeTag,savedView;
- let frames=[],current=-1,playing=false,playTimer=null,capabilityCache=null,cacheTime=0,controller=null,loading=false;
+ let frames=[],current=-1,playing=false,playTimer=null,capabilityCache=null,cacheTime=0,controller=null,loading=false,coverageTimer=null;
  const ecTime=ms=>new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms));
  function pause(){playing=false;clearTimeout(playTimer);playTimer=null;play.textContent='Reproducir';play.setAttribute('aria-pressed','false')}
  function initMap(){
@@ -570,12 +570,35 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
   studyBounds=outline.getBounds();imageBounds=studyBounds.pad(.7);
   riosBounds=L.geoJSON({type:'FeatureCollection',features:CANTONES.features.filter(f=>f.properties.provincia==='LOS RÍOS')}).getBounds();
   satMap.setMaxBounds(imageBounds.pad(.05));satMap.fitBounds(studyBounds,{padding:[35,35],maxZoom:8});
+  ensureImageCoverage();
+  satMap.on('moveend resize',scheduleCoverageRefresh);
   const tag=L.control({position:'topright'});tag.onAdd=()=>{timeTag=L.DomUtil.create('div','sat-time-tag');timeTag.textContent='Consultando secuencia…';L.DomEvent.disableClickPropagation(timeTag);return timeTag};tag.addTo(satMap);
   L.control.scale({imperial:false}).addTo(satMap);return true;
  }
+ function ensureImageCoverage(){
+  if(!satMap)return false;
+  const viewport=satMap.getBounds();
+  if(imageBounds&&imageBounds.contains(viewport))return false;
+  // Fetch the actual visible geographic extent, with a margin for panning.
+  // Do not stretch an image fetched for a smaller area over new coordinates.
+  imageBounds=studyBounds.pad(.7).extend(viewport.pad(.25));
+  return true;
+ }
+ function scheduleCoverageRefresh(){
+  clearTimeout(coverageTimer);
+  if(!active||product.value!=='13')return;
+  coverageTimer=setTimeout(()=>{
+   if(!active||product.value!=='13')return;
+   // Keep frame URLs and bounds fixed until the current sequence finishes.
+   if(loading){scheduleCoverageRefresh();return}
+   if(ensureImageCoverage())refresh();
+  },350);
+ }
  function frameURL(time){
   const sw=L.CRS.EPSG3857.project(imageBounds.getSouthWest()),ne=L.CRS.EPSG3857.project(imageBounds.getNorthEast());
-  const width=1000,height=Math.min(1400,Math.max(400,Math.round(width*(ne.y-sw.y)/(ne.x-sw.x))));
+  const spanX=ne.x-sw.x,spanY=ne.y-sw.y;
+  const desiredWidth=Math.max(1000,Math.ceil(spanX/1000));
+  const width=Math.min(4096,desiredWidth),height=Math.min(4096,Math.max(200,Math.round(width*spanY/spanX)));
   const q=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:names[product.value],styles:'',format:'image/png',transparent:'true',srs:'EPSG:3857',bbox:[sw.x,sw.y,ne.x,ne.y].join(','),width:String(width),height:String(height),time:new Date(time).toISOString().replace('.000Z','Z')});
   return endpoint+'?'+q;
  }
@@ -695,7 +718,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
   if(!active)return;
   if(product.value==='GLM'){await refreshGLM();return}
   if(!initMap())return;
-  satMap.invalidateSize({pan:false});
+  satMap.invalidateSize({pan:false});ensureImageCoverage();
   const token=++sequence;pause();loading=true;
   if(controller)controller.abort();
   frames.forEach(f=>{if(f.overlay)satMap.removeLayer(f.overlay);if(f.glmLayer)satMap.removeLayer(f.glmLayer)});frames=[];current=-1;updateControls();
@@ -730,7 +753,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
   originalTabs.forEach(el=>{el.setAttribute('aria-selected','false');el.tabIndex=-1});tab.setAttribute('aria-selected','true');tab.tabIndex=0;
   if(initMap()){satMap.invalidateSize({pan:false});if(savedView)satMap.setView(savedView.center,savedView.zoom,{animate:false});if(!frames.length&&!loading)refresh()}
  }
- function closeSatellite(){if(satMap)savedView={center:satMap.getCenter(),zoom:satMap.getZoom()};pause();active=false;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
+ function closeSatellite(){clearTimeout(coverageTimer);if(satMap)savedView={center:satMap.getCenter(),zoom:satMap.getZoom()};pause();active=false;panel.hidden=true;hiddenElements.forEach(el=>{if(el)el.hidden=false});tab.setAttribute('aria-selected','false');tab.tabIndex=-1;window.dispatchEvent(new Event('resize'))}
  tab.addEventListener('click',openSatellite);originalTabs.forEach(el=>el.addEventListener('click',closeSatellite));
  document.getElementById('satRefresh').addEventListener('click',refresh);product.addEventListener('change',refresh);
  document.getElementById('satStudy').addEventListener('click',()=>{if(initMap())satMap.fitBounds(studyBounds,{padding:[35,35],maxZoom:8})});
