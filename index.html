@@ -804,30 +804,46 @@ function renderList(){
  const filtered=stations.filter(s=>(!rainOnly||s.rain.length)&&normalize([s.codigo,s.nombre,s.canton,s.provincia].join(' ')).includes(term));
  $('stList').replaceChildren();if(markers)markers.clearLayers();
  for(const s of filtered){const btn=el('button');btn.type='button';btn.setAttribute('aria-pressed',String(s.id_estacion===selected?.id_estacion));btn.append(el('strong',s.codigo+' · '+s.nombre),el('small',s.canton+' · '+s.provincia),el('small',s.estado_transmision),el('small',s.rain.length?'Última fecha de lluvia en catálogo: '+dateLabel(s.rain[0].fecha_ultimo_dato):'Sin parámetro de precipitación en catálogo'));
- btn.addEventListener('click',()=>select(s));$('stList').append(btn);
- if(markers){const dot=L.circleMarker([s.latitud,s.longitud],{radius:s.id_estacion===selected?.id_estacion?9:7,color:'#fff',weight:1.5,fillColor:color(s),fillOpacity:.95});dot.bindTooltip(el('span',s.codigo+' · '+s.nombre+' · '+s.canton));dot.on('click',()=>select(s));markers.addLayer(dot)}
+ btn.addEventListener('click',()=>select(s,true));$('stList').append(btn);
+ if(markers){const dot=L.circleMarker([s.latitud,s.longitud],{radius:s.id_estacion===selected?.id_estacion?9:7,color:'#fff',weight:1.5,fillColor:color(s),fillOpacity:.95});dot.bindTooltip(el('span',s.codigo+' · '+s.nombre+' · '+s.canton));dot.on('click',()=>select(s,true));markers.addLayer(dot)}
  }
  if(!filtered.length)$('stList').append(el('p','No hay estaciones con estos filtros.'));
  $('stCatalogStatus').textContent=filtered.length+' estaciones mostradas · '+stations.length+' dentro del área · '+stations.filter(s=>s.rain.length).length+' con precipitación en catálogo. Catálogo consultado: '+new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}).format(new Date(snapshot.checked))+' (Ecuador).';
 }
 function initMap(){if(map){map.invalidateSize();return}if(!window.L)return;map=L.map('stMap',{scrollWheelZoom:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);const area=L.geoJSON(CANTONES,{style:{color:'#2b634d',weight:1,fillOpacity:.025}}).addTo(map);map.fitBounds(area.getBounds(),{padding:[20,20]});markers=L.layerGroup().addTo(map);L.control.scale({imperial:false}).addTo(map)}
 function resetData(){rows=[];shown=[];$('stGraph').replaceChildren();$('stTableWrap').replaceChildren();$('stSummary').textContent='';$('stDateControls').hidden=true;$('stDataCSV').disabled=true}
+function stationPopup(s){
+ if(!map)return ()=>{};
+ const content=el('div');
+ const value=el('p','Consultando precipitación en INAMHI…');
+ value.setAttribute('role','status');
+ content.append(el('strong',s.codigo+' · '+s.nombre),value);
+ const popup=L.popup({maxWidth:300}).setLatLng([s.latitud,s.longitud]).setContent(content).openOn(map);
+ return (message)=>{value.textContent=message;if(map.hasLayer(popup))popup.update()};
+}
 async function select(s,force=false){
  selected=s;const token=++request;resetData();renderList();$('stSelectedTitle').textContent=s.codigo+' · '+s.nombre;$('stMetadata').textContent=s.canton+' · '+s.provincia+' | '+s.latitud+', '+s.longitud+' | Transmisión: '+s.estado_transmision;
  $('stDataStatus').textContent='Consultando precipitación en INAMHI…';if(map)map.panTo([s.latitud,s.longitud]);
+ const updatePopup=stationPopup(s);
  try{
   let ps=paramsCache.get(s.id_estacion);if(!ps||force){const groups=await api('station_information/parametros/?id_estacion='+s.id_estacion+'&id_aplicacion='+APP);if(!Array.isArray(groups))throw Error('Formato de parámetros');ps=rainParams(groups);paramsCache.set(s.id_estacion,ps)}
   if(token!==request)return;s.rain=ps;renderList();
-  if(!ps.length){$('stDataStatus').textContent='INAMHI no publica un parámetro de precipitación diaria para esta estación en este servicio.';return}
+  if(!ps.length){updatePopup('Sin datos de precipitación diaria para esta estación.');$('stDataStatus').textContent='INAMHI no publica un parámetro de precipitación diaria para esta estación en este servicio.';return}
   const p=ps[0];$('stMetadata').textContent+=' | Última fecha de precipitación informada por el catálogo: '+dateLabel(p.fecha_ultimo_dato);
   const key=s.id_estacion+':'+p.nemonico;let response=dataCache.get(key);if(!response||force){response=await api('station_data_daily/data',{id_estacion:s.id_estacion,table_names:[p.nemonico]});if(!Array.isArray(response))throw Error('Formato de registros');dataCache.set(key,response)}
   if(token!==request)return;const series=response.find(a=>a.nemonico===p.nemonico);if(series&&!Array.isArray(series.data))throw Error('Formato de datos');
   lastRead=Date.now();rows=(series?.data||[]).map(r=>{const raw=r.valor;const v=raw===null||raw===undefined||String(raw).trim()===''?null:Number(raw);return {fecha:String(r.fecha_toma_dato||''),valor:Number.isFinite(v)&&v>=0?v:null}}).filter(r=>/^\d{4}-\d{2}-\d{2}/.test(r.fecha)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const latest=rows.slice().reverse().find(r=>r.valor!==null);
+  if(latest){
+   const latestLabel=new Intl.NumberFormat('es-EC',{maximumFractionDigits:2}).format(latest.valor);
+   const lastHasValue=rows[rows.length-1].valor!==null;
+   updatePopup('Última lluvia diaria publicada: '+latestLabel+' mm · '+dateLabel(latest.fecha)+' · INAMHI'+(lastHasValue?'':'. El registro más reciente figura sin dato.'));
+  }else{updatePopup('Sin registros válidos de precipitación diaria. Fuente: INAMHI.')}
   if(!rows.length){$('stDataStatus').textContent='La consulta pública no devolvió registros para el período disponible. Esto no equivale a lluvia cero. Última fecha en catálogo: '+dateLabel(p.fecha_ultimo_dato)+'.';return}
   $('stDateControls').hidden=false;const first=rows[0].fecha.slice(0,10),last=rows[rows.length-1].fecha.slice(0,10);for(const id of ['stFrom','stTo']){$(id).min=first;$(id).max=last}$('stFrom').value=first;$('stTo').value=last;
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const old=Date.parse(today+'T00:00:00Z')-Date.parse(last+'T00:00:00Z')>3*86400000;
   $('stDataStatus').textContent=(old?'Registros antiguos: revisa la fecha final. ':'')+'Datos recibidos de INAMHI · '+first+' a '+last+' · consulta realizada '+new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}).format(new Date())+' (Ecuador).';renderData();
- }catch(e){if(token!==request)return;resetData();$('stDataStatus').textContent='No se pudo consultar INAMHI. No se interpreta como ausencia de lluvia. Puedes pulsar otra vez la estación para reintentar.'}
+ }catch(e){if(token!==request)return;updatePopup('INAMHI no respondió. Pulsa la estación para consultar de nuevo.');resetData();$('stDataStatus').textContent='No se pudo consultar INAMHI. No se interpreta como ausencia de lluvia. Puedes pulsar otra vez la estación para reintentar.'}
 }
 function renderData(){
  const from=$('stFrom').value,to=$('stTo').value;if(!from||!to||from>to){shown=[];$('stGraph').replaceChildren();$('stTableWrap').replaceChildren();$('stDataCSV').disabled=true;$('stSummary').textContent='Revisa las fechas del período.';return}
