@@ -909,7 +909,7 @@ $('stSearch').addEventListener('input',renderList);$('stRainOnly').addEventListe
  function showHydrologyMap(){
    if(!window.L)return;
    if(map){map.invalidateSize({pan:false});return;}
-   map=L.map('hydrologyMap',{scrollWheelZoom:false});
+   map=L.map('hydrologyMap',{scrollWheelZoom:true});
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
      maxZoom:19,attribution:'© OpenStreetMap contributors'
    }).addTo(map);
