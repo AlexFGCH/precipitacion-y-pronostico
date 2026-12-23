@@ -25,7 +25,14 @@
 .map-layer-selector label{display:flex;align-items:center;gap:6px;font-size:.85rem}
 .map-layer-selector input[type=checkbox]{width:auto;accent-color:#77cbd6;margin:0}
 #map-base-layer{width:100%;padding:5px;background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:4px}
-</style><style>.cristal-stack{grid-template-columns:minmax(0,1fr)}</style><style>#terrain{height:clamp(390px,68vh,650px)}#terrain-orbit[aria-pressed=true],#terrain-pan[aria-pressed=true]{border-color:#69c8d9;background:#215165}</style></head><body><main>
+</style><style>.cristal-stack{grid-template-columns:minmax(0,1fr)}</style><style>#terrain{height:clamp(390px,68vh,650px)}#terrain-orbit[aria-pressed=true],#terrain-pan[aria-pressed=true]{border-color:#69c8d9;background:#215165}</style><style>
+#rain-map-layer{width:100%;padding:5px;background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:4px}
+#rain-map-status,#rain-map-key{font-size:.8rem;line-height:1.35}
+#rain-map-status,#rain-map-cell{margin:4px 0}
+#rain-map-classes{padding:0;margin:4px 0;list-style:none}
+#rain-map-classes li{display:flex;gap:7px;align-items:center}
+#rain-map-classes i{display:inline-block;width:15px;height:10px;border:1px solid #8aa4b0}
+</style></head><body><main>
 <header><h1>Cuenca del río Cristal</h1><p class="lead">De la cordillera de Bolívar a la planicie de Los Ríos</p></header>
 <div class="cards"><div class="card"><span>Área de la cuenca</span><b id="area"></b></div><div class="card"><span>Tiempo de concentración estimado · HEC-HMS</span><b>6,08 h</b><small>Es el tiempo aproximado que tarda la escorrentía en llegar a la salida de la cuenca desde el punto con mayor tiempo de recorrido. La respuesta real puede variar según la intensidad de la lluvia y la humedad del suelo.</small></div><div class="card"><span>Pico diario simulado · período mostrado</span><b id="peak"></b><small id="peak-date"></small></div></div>
 <div class="layout cristal-stack">
@@ -35,6 +42,10 @@
 <aside class="settlement-sidebar">
 <fieldset class="map-layer-selector">
  <legend>Capas del mapa</legend>
+ <label for="rain-map-layer">Precipitación</label>
+ <select id="rain-map-layer"><option value="">Oculta</option><option value="historica">Media diaria · 1981–2025</option></select>
+ <p id="rain-map-status" role="status" hidden></p>
+ <div id="rain-map-key" hidden><strong id="rain-map-title"></strong><ul id="rain-map-classes"></ul><p id="rain-map-cell"></p></div>
  <label for="map-base-layer">Mapa base</label>
  <select id="map-base-layer"><option value="streets">Mapa de calles</option><option value="satellite">Imagen satelital · Esri</option></select>
  <label><input type="checkbox" id="layer-basin" checked> Límite de la cuenca</label>
@@ -212,6 +223,8 @@ terrain.on('plotly_relayout',event=>{if(event['scene.dragmode'])showMode(event['
  for(const [lat,lon] of poblados)bounds.extend([lat,lon]);
  const map=L.map(container,{scrollWheelZoom:true,preferCanvas:true});
  map.fitBounds(bounds,{padding:[14,14]});
+ map.createPane('historicalRain').style.zIndex=380;
+ map.getPane('historicalRain').style.pointerEvents='none';
  const streetLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
  }).addTo(map);
@@ -277,6 +290,66 @@ terrain.on('plotly_relayout',event=>{if(event['scene.dragmode'])showMode(event['
    });
    row.append(btn);list.append(row);items.push([row,fold(name)]);
  }
+ const rainSelect=document.getElementById('rain-map-layer');
+ const rainStatus=document.getElementById('rain-map-status');
+ const rainKey=document.getElementById('rain-map-key');
+ const cellInfo=document.getElementById('rain-map-cell');
+ const number=new Intl.NumberFormat('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const colors=['#c8edf0','#84c9e6','#478dce','#285aab','#182d70'];
+ let rainData,rainLayer,loadingRain=false;
+ function renderRain(data){
+   const values=data.celdas.map(c=>c.mmDia);
+   const min=Math.floor(Math.min(...values)*100)/100,max=Math.ceil(Math.max(...values)*100)/100;
+   const step=(max-min)/colors.length||.01;
+   const colorFor=value=>colors[Math.min(colors.length-1,Math.max(0,Math.floor((value-min)/step)))];
+   const rectangles=data.celdas.map(cell=>{
+     const north=data.norte-cell.row*data.paso,west=data.oeste+cell.col*data.paso;
+     return L.rectangle([[north-data.paso,west],[north,west+data.paso]],{
+       pane:'historicalRain',interactive:false,color:'#fff',weight:1,fillColor:colorFor(cell.mmDia),fillOpacity:.72
+     });
+   });
+   rainLayer=L.layerGroup(rectangles);
+   document.getElementById('rain-map-title').textContent=data.fuente+' · '+data.periodo;
+   const classes=document.getElementById('rain-map-classes');
+   classes.replaceChildren(...colors.map((color,i)=>{
+     const row=document.createElement('li'),swatch=document.createElement('i');
+     swatch.style.background=color;
+     row.append(swatch,safeText(number.format(min+i*step)+' a '+number.format(min+(i+1)*step)+' '+data.unidad));
+     return row;
+   }));
+ }
+ async function toggleRain(){
+   if(!rainSelect.value){
+     if(rainLayer)map.removeLayer(rainLayer);
+     rainKey.hidden=true;rainStatus.hidden=true;return;
+   }
+   if(loadingRain)return;
+   if(!rainLayer){
+     loadingRain=true;
+     rainStatus.textContent='Cargando precipitación…';rainStatus.hidden=false;
+     try{
+       const response=await fetch('./cristal_precipitacion.json');
+       if(!response.ok)throw new Error('HTTP '+response.status);
+       rainData=await response.json();
+       renderRain(rainData);
+     }catch(error){
+       if(rainSelect.value)rainStatus.textContent='No se pudo cargar la capa de precipitación. Vuelve a seleccionarla para reintentar.';
+       return;
+     }finally{loadingRain=false;}
+   }
+   if(!rainSelect.value)return;
+   rainLayer.addTo(map);
+   rainStatus.hidden=true;rainKey.hidden=false;
+   cellInfo.textContent='Pasa el puntero sobre una celda para ver su promedio.';
+ }
+ rainSelect.addEventListener('change',toggleRain);
+ map.on('mousemove',event=>{
+   if(rainKey.hidden||!rainData)return;
+   const {lat,lng}=event.latlng;
+   const row=Math.floor((rainData.norte-lat)/rainData.paso),col=Math.floor((lng-rainData.oeste)/rainData.paso);
+   const cell=rainData.celdas.find(c=>c.row===row&&c.col===col);
+   cellInfo.textContent=cell?'Media de la celda: '+number.format(cell.mmDia)+' '+rainData.unidad:'Fuera de las celdas seleccionadas.';
+ });
  search.addEventListener('input',()=>{
    const term=fold(search.value.trim());
    for(const [row,name] of items)row.hidden=!name.includes(term);

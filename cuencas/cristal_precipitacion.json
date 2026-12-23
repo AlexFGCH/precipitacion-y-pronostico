@@ -1,0 +1,117 @@
+{
+  "titulo": "Precipitación media diaria",
+  "periodo": "1981–2025",
+  "fuente": "CHIRPS v2 Final",
+  "unidad": "mm/día",
+  "dias": 16436,
+  "oeste": -79.4,
+  "norte": -1.65,
+  "paso": 0.05,
+  "celdas": [
+    {
+      "row": 0,
+      "col": 5,
+      "mmDia": 3.8723
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "mmDia": 5.0307
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "mmDia": 4.5606
+    },
+    {
+      "row": 1,
+      "col": 5,
+      "mmDia": 3.8522
+    },
+    {
+      "row": 1,
+      "col": 6,
+      "mmDia": 3.1323
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "mmDia": 4.7575
+    },
+    {
+      "row": 2,
+      "col": 3,
+      "mmDia": 4.8695
+    },
+    {
+      "row": 2,
+      "col": 4,
+      "mmDia": 4.53
+    },
+    {
+      "row": 2,
+      "col": 5,
+      "mmDia": 3.9129
+    },
+    {
+      "row": 2,
+      "col": 6,
+      "mmDia": 3.046
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "mmDia": 4.7031
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "mmDia": 4.6022
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "mmDia": 4.6061
+    },
+    {
+      "row": 3,
+      "col": 3,
+      "mmDia": 4.6933
+    },
+    {
+      "row": 3,
+      "col": 4,
+      "mmDia": 4.4473
+    },
+    {
+      "row": 3,
+      "col": 5,
+      "mmDia": 3.8294
+    },
+    {
+      "row": 4,
+      "col": 0,
+      "mmDia": 4.6149
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "mmDia": 4.4502
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "mmDia": 4.2303
+    },
+    {
+      "row": 4,
+      "col": 3,
+      "mmDia": 4.4762
+    },
+    {
+      "row": 4,
+      "col": 4,
+      "mmDia": 4.2402
+    }
+  ]
+}
