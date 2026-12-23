@@ -1,10 +1,11 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Análisis multianual CHIRPS · Los Ríos</title>
 <style>
-[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#19372f;font:15px system-ui,sans-serif}header{background:#123b31;color:#fff;padding:28px max(18px,calc((100% - 1100px)/2));}header a{color:#fff}h1{font-size:clamp(27px,5vw,44px);margin:12px 0 5px}p{line-height:1.5}main{max-width:1136px;margin:auto;padding:20px 18px 38px}.panel{background:#fff;border:1px solid #d9e6df;border-radius:12px;padding:18px;margin-bottom:15px}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}label{display:grid;gap:6px;font-weight:650}select,button{padding:9px;border:1px solid #769d8d;border-radius:6px;background:#fff;color:#17382f;font:inherit}button{cursor:pointer;background:#185744;color:white;font-weight:650}.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h2{margin:0;font-size:21px}.muted{color:#45645a}.alert{padding:10px;background:#fff4db;border-radius:5px;color:#69450a}.legend{display:flex;gap:16px;flex-wrap:wrap}.dot{width:10px;height:10px;display:inline-block;margin-right:6px;border-radius:50%}.chart svg{width:100%;min-width:620px;display:block}.chart,.scroll{overflow:auto}.detail{min-height:24px}.chart g[tabindex]{cursor:help}.chart g[tabindex]:focus{outline:none}.chart g[tabindex]:focus rect{stroke:#172717;stroke-width:2}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px;border-bottom:1px solid #dce8e3;white-space:nowrap}th{background:#edf5f0}.partial{color:#774300;font-weight:650}details summary{cursor:pointer;font-weight:650}footer{font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#19372f;font:15px system-ui,sans-serif}header{background:#123b31;color:#fff;padding:28px max(18px,calc((100% - 1100px)/2));}header a{color:#fff}h1{font-size:clamp(27px,5vw,44px);margin:12px 0 5px}p{line-height:1.5}main{max-width:1136px;margin:auto;padding:20px 18px 38px}.panel{background:#fff;border:1px solid #d9e6df;border-radius:12px;padding:18px;margin-bottom:15px}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}label{display:grid;gap:6px;font-weight:650}select,button{padding:9px;border:1px solid #769d8d;border-radius:6px;background:#fff;color:#17382f;font:inherit}button{cursor:pointer;background:#185744;color:white;font-weight:650}.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h2{margin:0;font-size:21px}.muted{color:#45645a}.alert{padding:10px;background:#fff4db;border-radius:5px;color:#69450a}.legend{display:flex;gap:16px;flex-wrap:wrap}.dot{width:10px;height:10px;display:inline-block;margin-right:6px;border-radius:50%}.chart svg{width:100%;min-width:620px;display:block}.chart,.scroll{overflow:auto}.detail{min-height:24px}.chart g[tabindex]{cursor:help}.chart g[tabindex]:focus{outline:none}.chart circle[tabindex]:focus,.chart g[tabindex]:focus rect{stroke:#172717;stroke-width:2}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px;border-bottom:1px solid #dce8e3;white-space:nowrap}th{background:#edf5f0}.partial{color:#774300;font-weight:650}details summary{cursor:pointer;font-weight:650}footer{font-size:13px;overflow-wrap:anywhere}
 </style></head><body>
 <header><a href="../">← Volver al visor</a><h1>Análisis multianual de precipitación</h1><p>CHIRPS v2 · 13 cantones de Los Ríos · 1982–2026</p></header>
 <main>
 <section class="panel"><div class="filters">
+<label>Tipo de gráfica<select id="chartType"><option value="bars">Barras</option><option value="lines">Líneas</option></select></label>
 <label>Vista<select id="mode"><option value="monthly">Comparación mensual</option><option value="historic">Histórico por mes</option></select></label>
 <label>Cantón principal<select id="canton"></select></label>
 <label>Cantón adicional<select id="other"></select></label>
@@ -55,6 +56,7 @@
   let displayedChart;
   function render() {
     const historic=byId('mode').value==='historic';
+    const showLines=byId('chartType').value==='lines';
     byId('yearBox').hidden=byId('compareBox').hidden=historic;
     byId('monthBox').hidden=!historic;
     const codes=[...new Set([byId('canton').value,byId('other').value].filter(Boolean))];
@@ -72,9 +74,9 @@
       item.append(dot,document.createTextNode(title));
       return item;
     });
-    if(selected.some(partial))legend.push(document.createTextNode('Contorno punteado: período parcial'));
+    if(selected.some(partial))legend.push(document.createTextNode(showLines?'Marca hueca: período parcial':'Contorno punteado: período parcial'));
     byId('legend').replaceChildren(...legend);
-    byId('detail').textContent='Pasa el cursor o enfoca una barra para consultar su valor.';
+    byId('detail').textContent='Pasa el cursor o enfoca un dato para consultar su valor.';
     const slots=historic?years.slice().reverse():months.map((_,i)=>i+1);
     const plot=svg('svg',{viewBox:'0 0 1000 315',role:'group','aria-label':byId('chartTitle').textContent});
     const max=Math.max(1,...selected.map(r=>r[3]));
@@ -100,31 +102,37 @@
       const group=series.findIndex(([id])=>id===key);
       const x=left+span*(category+.5)+(group-series.length/2)*barWidth;
       const y=chartY(value);
-      pointsBySeries.get(key).push({category,x:x+Math.max(1,barWidth-1)/2,y});
+      pointsBySeries.get(key).push({category,x:left+span*(category+.5),y,row});
       const bar=svg('g',{tabindex:0,'aria-label':label(row)});
       bar.append(svg('title',{},label(row)),svg('rect',{x,y:Math.min(y,bottom-1),width:Math.max(1,barWidth-1),height:Math.max(1,bottom-y),
         fill:paint.get(key),opacity:partial(row)?.55:1,stroke:partial(row)?'#28251a':'none','stroke-dasharray':'3 2'}));
       const describe=()=>{byId('detail').textContent=label(row)};
       bar.addEventListener('focus',describe);bar.addEventListener('mouseenter',describe);
-      plot.append(bar);
+      if(!showLines)plot.append(bar);
     });
-    for(const [key,points] of pointsBySeries){
+    for(const [key,points] of (showLines?pointsBySeries:[])){
       if(!points.length)continue;
       const path=points.map((point,i)=>{
         const command=i>0&&points[i-1].category+1===point.category?'L':'M';
         return `${command}${point.x},${point.y}`;
       }).join(' ');
-      const line=svg('g',{'pointer-events':'none','aria-hidden':'true'});
+      const line=svg('g',{});
       const stroke={d:path,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'};
       line.append(svg('path',{...stroke,stroke:'#fff','stroke-width':5}),
         svg('path',{...stroke,stroke:paint.get(key),'stroke-width':2.6}));
-      for(const {x,y} of points){
-        line.append(svg('circle',{cx:x,cy:y,r:historic?2.2:3,fill:paint.get(key),stroke:'#fff','stroke-width':1.3}));
+      for(const {x,y,row} of points){
+        const point=svg('circle',{cx:x,cy:y,r:historic?3:4,fill:partial(row)?'#fff':paint.get(key),
+          stroke:paint.get(key),'stroke-width':1.6,tabindex:0,'aria-label':label(row)});
+        point.append(svg('title',{},label(row)));
+        const describe=()=>{byId('detail').textContent=label(row)};
+        point.addEventListener('focus',describe);
+        point.addEventListener('mouseenter',describe);
+        line.append(point);
       }
       plot.append(line);
     }
     byId('chart').replaceChildren(plot);
-    displayedChart={plot,series,paint,partial:selected.some(partial)};
+    displayedChart={plot,series,paint,showLines,partial:selected.some(partial)};
     byId('downloadChart').disabled=!selected.length;
     byId('summary').textContent=`Ver tabla · ${selected.length} registros`;
     byId('rows').replaceChildren(...selected.map(row=>{
@@ -139,12 +147,12 @@
     }));
     byId('download').disabled=!selected.length;
   }
-  for(const id of ['mode','canton','other','year','compare','month'])byId(id).addEventListener('change',render);
+  for(const id of ['chartType','mode','canton','other','year','compare','month'])byId(id).addEventListener('change',render);
   byId('downloadChart').addEventListener('click',async()=>{
     if(!selected.length)return;
     const button=byId('downloadChart');
     button.disabled=true;
-    const {plot,series,paint,partial:hasPartial}=displayedChart;
+    const {plot,series,paint,showLines,partial:hasPartial}=displayedChart;
     const title=byId('chartTitle').textContent;
     const height=395+series.length*22+(hasPartial?24:0);
     const artwork=svg('svg',{width:1000,height,viewBox:`0 0 1000 ${height}`,'font-family':'Arial, sans-serif'});
@@ -154,7 +162,7 @@
     content.setAttribute('height',315);
     artwork.append(svg('rect',{width:1000,height,fill:'#fff'}),
       svg('text',{x:32,y:33,'font-size':22,'font-weight':700,fill:'#19372f'},title),
-      svg('text',{x:32,y:56,'font-size':13,fill:'#45645a'},'CHIRPS v2 · Los Ríos · Barras y línea de variación'));
+      svg('text',{x:32,y:56,'font-size':13,fill:'#45645a'},showLines?'CHIRPS v2 · Los Ríos · Líneas':'CHIRPS v2 · Los Ríos · Barras'));
     series.forEach(([key,name],i)=>{
       const y=78+i*22;
       artwork.append(svg('circle',{cx:37,cy:y-4,r:5,fill:paint.get(key)}),
@@ -162,7 +170,7 @@
     });
     artwork.append(content);
     if(hasPartial)artwork.append(svg('text',{x:32,y:height-14,'font-size':12,fill:'#69450a'},
-      'Contorno punteado: diciembre de 2026 parcial, del 1 al 15.'));
+      showLines?'Marca hueca: diciembre de 2026 parcial, del 1 al 15.':'Contorno punteado: diciembre de 2026 parcial, del 1 al 15.'));
     const source=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(artwork)],{type:'image/svg+xml;charset=utf-8'}));
     try {
       const image=new Image();
@@ -176,7 +184,7 @@
       const url=URL.createObjectURL(png);
       const link=document.createElement('a');
       link.href=url;
-      link.download='CHIRPS_Los_Rios_grafica.png';
+      link.download=showLines?'CHIRPS_Los_Rios_lineas.png':'CHIRPS_Los_Rios_barras.png';
       document.body.append(link);
       link.click();
       link.remove();
