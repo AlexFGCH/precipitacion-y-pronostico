@@ -32,7 +32,7 @@
 <header><h1>Cuenca del río Cristal</h1><p class="lead">De la cordillera de Bolívar a la planicie de Los Ríos</p></header>
 <div class="cards"><div class="card"><span>Área de la cuenca</span><b id="area"></b></div><div class="card"><span>Tiempo de concentración estimado · HEC-HMS</span><b>6,08 h</b><small>Es el tiempo aproximado que tarda la escorrentía en llegar a la salida de la cuenca desde el punto con mayor tiempo de recorrido. La respuesta real puede variar según la intensidad de la lluvia y la humedad del suelo.</small></div><div class="card"><span>Pico diario simulado · período mostrado</span><b id="peak"></b><small id="peak-date"></small></div></div>
 <div class="layout">
-<section class="panel settlement-panel"><div class="bar"><h2>Mapa satelital 3D del río Cristal</h2></div>
+<section class="panel settlement-panel"><div class="bar"><h2>Mapa satelital 3D del río Cristal</h2><div class="controls"><button type="button" id="sat-view-reset">Restablecer vista</button></div></div>
 <div class="settlement-layout">
 <div id="settlement-map" style="position:relative" role="region" aria-label="Mapa satelital 3D con relieve, límite de cuenca, río y poblados"></div>
 <aside class="settlement-sidebar">
@@ -198,38 +198,100 @@ window.addEventListener('load',async()=>{
  const {satelliteScene:d,settlements}=JSON.parse(document.getElementById('data').textContent);
  const el=id=>document.getElementById(id);
  const target=el('settlement-map');
- if(!window.Plotly){target.textContent='No se pudo cargar el mapa 3D.';return;}
- const N=d.palette.length-1;
- const colors=d.palette.flatMap((color,i)=>[[Math.max(0,(i-.5)/N),color],[Math.min(1,(i+.5)/N),color]]);
- const surface={type:'surface',x:d.x,y:d.y,z:d.z,surfacecolor:d.colors,colorscale:colors,cmin:0,cmax:N,
-  showscale:false,lighting:{ambient:1,diffuse:0,specular:0},hoverinfo:'skip'};
- const trace=(lines,color,width)=>{const points=lines.flatMap(line=>[...line,[null,null,null]]);
-  return {type:'scatter3d',mode:'lines',x:points.map(p=>p[0]),y:points.map(p=>p[1]),
-   z:points.map(p=>p[2]===null?null:p[2]+45),line:{color,width},hoverinfo:'skip',showlegend:false};};
- const boundary=trace(d.boundary,'#64efbb',4),river=trace([d.river],'#1cbcff',5);
+ const canvas=document.createElement('canvas');
+ canvas.setAttribute('aria-label','Relieve satelital interactivo del río Cristal');
+ canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab';
+ const ctx=canvas.getContext('2d');
+ if(!ctx){target.textContent='El navegador no pudo inicializar el mapa.';return;}
+ const tip=document.createElement('div');
+ tip.style.cssText='position:absolute;pointer-events:none;z-index:2;padding:5px 8px;border-radius:5px;background:#102633;color:white;font-size:12px;max-width:230px';
+ tip.hidden=true;
+ target.replaceChildren(canvas,tip);
  const names=settlements.map(p=>p[3]+(p[4]===null?'':' · cota '+p[4]+' m')+(p[5]===null?'':' · '+p[5]+' m al río'));
- const markers={type:'scatter3d',mode:'markers',x:settlements.map(p=>p[0]),y:settlements.map(p=>p[1]),
-  z:settlements.map(p=>p[2]+100),marker:{size:settlements.map(p=>p[5]===null?5:8),color:settlements.map(p=>p[5]===null?'#fff7df':'#ff9c45'),line:{color:'#102633',width:1}},
-  text:names,hoverinfo:'text',showlegend:false};
- const traces=[surface,boundary,river,markers];
- const camera={eye:{x:1.15,y:-1.55,z:1.4}};
- const axis={showgrid:false,visible:false};
- const layout={paper_bgcolor:'#102633',plot_bgcolor:'#102633',font:{color:'#e9f3f6'},
-  margin:{l:0,r:0,t:0,b:0},uirevision:'cristal-satellite',
-  scene:{bgcolor:'#102633',xaxis:axis,yaxis:axis,zaxis:axis,camera,aspectmode:'manual',aspectratio:{x:1,y:.73,z:.22}}};
- const conf={responsive:true,displaylogo:false};
- function render(){
-  const raised=el('layer-relief').checked,satellite=el('map-base-layer').value==='satellite';
-  traces[0]={...surface,z:raised?d.z:d.z.map(row=>row.map(v=>v===null?null:0)),
-   surfacecolor:satellite?d.colors:d.z,colorscale:satellite?colors:'Earth',
-   cmin:satellite?0:25,cmax:satellite?N:3198};
-  for(const [i,ref,id] of [[1,boundary,'layer-basin'],[2,river,'layer-river'],[3,markers,'layer-settlements']]){
-   traces[i]={...ref,visible:el(id).checked,z:raised?ref.z:ref.z.map(v=>v===null?null:15)};
-  }
-  return Plotly.react(target,traces,layout,conf);
+ const cells=[];
+ const step=2;
+ for(let j=0;j<d.y.length-step;j+=step)for(let i=0;i<d.x.length-step;i+=step){
+   const positions=[[i,j],[i+step,j],[i+step,j+step],[i,j+step]];
+   const corners=positions.map(([x,y])=>[d.x[x],d.y[y],d.z[y][x]]);
+   if(corners.every(p=>p[2]===null))continue;
+   const avg=corners.reduce((v,p)=>v+(p[2]??0),0)/corners.filter(p=>p[2]!==null).length;
+   const index=positions.findIndex(([x,y])=>d.z[y][x]!==null);
+   const [x,y]=positions[index];
+   cells.push({corners:corners.map(p=>[p[0],p[1],p[2]??avg]),avg,color:d.palette[d.colors[y][x]]});
  }
- await render();
- for(const id of ['layer-relief','layer-basin','layer-river','layer-settlements','map-base-layer']) el(id).addEventListener('change',render);
+ let angle=-.34,tilt=.94,zoom=1,selected=-1,frame=0,targets=[];
+ const centerX=(d.x[0]+d.x.at(-1))/2,centerY=(d.y[0]+d.y.at(-1))/2;
+ const checked=id=>el(id).checked;
+ function draw(){
+   frame=0;
+   const width=target.clientWidth,height=target.clientHeight;
+   if(!width||!height)return;
+   const ratio=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+   ctx.setTransform(ratio,0,0,ratio,0,0);
+   ctx.fillStyle='#102633';ctx.fillRect(0,0,width,height);
+   const scale=Math.min(width/35,height/26)*zoom,ca=Math.cos(angle),sa=Math.sin(angle);
+   const ct=Math.cos(tilt),st=Math.sin(tilt),raised=checked('layer-relief');
+   const satellite=el('map-base-layer').value==='satellite';
+   function project([x,y,z]){
+     x-=centerX;y-=centerY;
+     const east=x*ca-y*sa,north=x*sa+y*ca;
+     return [width*.5+east*scale,height*.57-(north*ct+(raised?z*0.0022:0)*st)*scale,north];
+   }
+   function polygon(vertices){
+     ctx.beginPath();ctx.moveTo(vertices[0][0],vertices[0][1]);
+     for(const point of vertices.slice(1))ctx.lineTo(point[0],point[1]);
+   }
+   const shapes=cells.map(c=>({c,v:c.corners.map(project)})).sort((a,b)=>
+    b.v.reduce((sum,v)=>sum+v[2],0)-a.v.reduce((sum,v)=>sum+v[2],0)
+   );
+   ctx.lineWidth=.7;
+   for(const {c,v} of shapes){
+     polygon(v);ctx.closePath();
+     ctx.strokeStyle=ctx.fillStyle=satellite?c.color:'hsl('+ (112-Math.min(92,c.avg/33)) +' 25% '+(35+c.avg/125)+'%)';
+     ctx.fill();ctx.stroke();
+   }
+   function lines(paths,color,lineWidth){
+     ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineJoin='round';
+     for(const path of paths){polygon(path.map(project));ctx.stroke();}
+   }
+   if(checked('layer-basin'))lines(d.boundary,'#71ffbf',1.8);
+   if(checked('layer-river'))lines([d.river],'#49c9ff',2.6);
+   targets=[];
+   if(checked('layer-settlements'))settlements.forEach((p,i)=>{
+     const [x,y]=project([p[0],p[1],p[2]+25]);
+     const radius=i===selected?7:p[5]===null?3.5:5;
+     ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+     ctx.fillStyle=p[5]===null?'#fff9e8':'#ffad61';ctx.fill();
+     ctx.lineWidth=1.2;ctx.strokeStyle='#132d3a';ctx.stroke();
+     targets.push({x,y,i});
+   });
+ }
+ function render(){if(!frame)frame=requestAnimationFrame(draw);}
+ let drag;
+ canvas.addEventListener('pointerdown',event=>{
+   drag=[event.clientX,event.clientY];canvas.setPointerCapture(event.pointerId);tip.hidden=true;canvas.style.cursor='grabbing';
+ });
+ canvas.addEventListener('pointermove',event=>{
+   if(drag){
+     angle+=(event.clientX-drag[0])*.009;
+     tilt=Math.min(1.36,Math.max(.12,tilt+(event.clientY-drag[1])*.008));
+     drag=[event.clientX,event.clientY];render();return;
+   }
+   const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+   const near=targets.map(p=>[Math.hypot(p.x-x,p.y-y),p.i]).sort((a,b)=>a[0]-b[0])[0];
+   tip.hidden=!near||near[0]>10;
+   if(!tip.hidden){tip.textContent=names[near[1]];tip.style.left=Math.min(x+12,Math.max(0,rect.width-235))+'px';tip.style.top=Math.max(4,y-34)+'px';}
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=null;canvas.style.cursor='grab';});
+ canvas.addEventListener('pointerleave',()=>{tip.hidden=true;});
+ canvas.addEventListener('wheel',event=>{
+   event.preventDefault();zoom=Math.min(3.8,Math.max(.65,zoom*Math.exp(-event.deltaY*.001)));tip.hidden=true;render();
+ },{passive:false});
+ for(const id of ['layer-relief','layer-basin','layer-river','layer-settlements','map-base-layer'])el(id).addEventListener('change',render);
+ el('sat-view-reset').addEventListener('click',()=>{angle=-.34;tilt=.94;zoom=1;render();});
+ new ResizeObserver(render).observe(target);
+ render();
  const list=el('distance-places'),search=el('settlement-search'),entries=[];
  const fold=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  for(const [i,p] of [...settlements.entries()].sort((a,b)=>Number(b[1][5]!==null)-Number(a[1][5]!==null)||a[1][3].localeCompare(b[1][3],'es'))){
@@ -238,8 +300,7 @@ window.addEventListener('load',async()=>{
   if(p[5]!==null){const small=document.createElement('small');small.textContent=p[5]+' m';button.append(small);}
   button.addEventListener('click',()=>{
    el('layer-settlements').checked=true;
-   const sizes=settlements.map((row,j)=>j===i?12:row[5]===null?5:8);
-   markers.marker={...markers.marker,size:sizes};
+   selected=i;
    el('satellite-selected').textContent=names[i];
    render();
   });
