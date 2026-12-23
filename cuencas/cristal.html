@@ -25,7 +25,7 @@
 .map-layer-selector label{display:flex;align-items:center;gap:6px;font-size:.85rem}
 .map-layer-selector input[type=checkbox]{width:auto;accent-color:#77cbd6;margin:0}
 #map-base-layer{width:100%;padding:5px;background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:4px}
-</style><style>.cristal-stack{grid-template-columns:minmax(0,1fr)}</style></head><body><main>
+</style><style>.cristal-stack{grid-template-columns:minmax(0,1fr)}</style><style>#terrain{height:clamp(390px,68vh,650px)}#terrain-orbit[aria-pressed=true],#terrain-pan[aria-pressed=true]{border-color:#69c8d9;background:#215165}</style></head><body><main>
 <header><h1>Cuenca del río Cristal</h1><p class="lead">De la cordillera de Bolívar a la planicie de Los Ríos</p></header>
 <div class="cards"><div class="card"><span>Área de la cuenca</span><b id="area"></b></div><div class="card"><span>Tiempo de concentración estimado · HEC-HMS</span><b>6,08 h</b><small>Es el tiempo aproximado que tarda la escorrentía en llegar a la salida de la cuenca desde el punto con mayor tiempo de recorrido. La respuesta real puede variar según la intensidad de la lluvia y la humedad del suelo.</small></div><div class="card"><span>Pico diario simulado · período mostrado</span><b id="peak"></b><small id="peak-date"></small></div></div>
 <div class="layout cristal-stack">
@@ -49,10 +49,10 @@
 </div>
 <p class="note settlement-legend"><span><i class="legend-line legend-boundary"></i> Límite de la cuenca</span><span><i class="legend-line"></i> Río Cristal y afluentes</span><span>● Poblado</span><span style="color:#ffab5c">● Prioridad de verificación</span></p>
 </section>
-<section class="panel"><div class="bar"><h2>Relieve y drenaje</h2><div class="controls"><button id="reset" disabled>Restablecer vista</button></div></div>
+<section class="panel"><div class="bar"><h2>Relieve y drenaje</h2><div class="controls"><button type="button" id="terrain-orbit" aria-pressed="true" disabled>Girar 3D</button><button type="button" id="terrain-pan" aria-pressed="false" disabled>Desplazar</button><button type="button" id="reset" disabled>Restablecer vista</button></div></div>
 <div id="terrain" class="viz" aria-label="Relieve tridimensional de la cuenca y rutas de drenaje"></div>
 <div class="legend"><span id="min"></span><span class="ramp"></span><span id="max"></span></div>
-<p class="note">Arrastra para girar y usa la rueda para acercarte. En azul, el eje aproximado del río Cristal. En celeste, los ríos y quebradas conectados al eje. En gris, los tramos cuya conexión no se pudo determinar. El punto dorado indica el extremo del cauce cartografiado, a unos 960 m en línea recta de la salida provisional.</p></section>
+<p class="note">Con Girar 3D, arrastra para cambiar el ángulo. Con Desplazar, arrastra para mover el encuadre en cualquier dirección. Usa la rueda para acercar o alejar. En azul, el eje aproximado del río Cristal. En celeste, los ríos y quebradas conectados al eje. En gris, los tramos cuya conexión no se pudo determinar. El punto dorado indica el extremo del cauce cartografiado, a unos 960 m en línea recta de la salida provisional.</p></section>
 <section class="panel"><div class="bar"><h2>Lluvia y caudal diario</h2><label for="year">Año <select id="year" disabled></select></label></div>
 <div class="month-filters" role="group" aria-label="Rango de meses">
  <label for="month-from">Desde <select id="month-from" disabled></select></label>
@@ -98,7 +98,7 @@ for(const [main,distance,coords] of network){
 
 }
 const makeLine=(group,color,width,name)=>({type:'scatter3d',mode:'lines',x:group.map(p=>p[0]),y:group.map(p=>p[1]),z:group.map(p=>p[2]),line:{color,width},name,hoverinfo:'skip',showlegend:false});
-const camera={eye:{x:-.55,y:-1.75,z:.86}};
+const initialCamera=()=>({eye:{x:-.40,y:-1.19,z:.61},center:{x:0,y:0,z:-.10}});
 const ax=title=>({title,gridcolor:grid,zerolinecolor:grid,showbackground:false});
 const terrain=el('terrain'),chart=el('chart');
 const main=network.find(([isMain])=>isMain)[2];
@@ -130,7 +130,7 @@ Plotly.newPlot(terrain,[
  makeLine(layers[2],'#3794ff',5,'Río Cristal'),
  makeLine(crossSection.map(p=>[p[1],p[2],p[3]+30]),'#e2b2ff',7,'Corte transversal'),
  {type:'scatter3d',mode:'markers',x:[outlet[0]],y:[outlet[1]],z:[outlet[2]+25],marker:{size:5,color:'#ffc681'},text:['Extremo aguas abajo del eje cartografiado'],hoverinfo:'text',showlegend:false}],
- {paper_bgcolor:bg,font:{color:ink},margin:{l:0,r:0,t:0,b:0},scene:{bgcolor:bg,xaxis:ax('Oeste → este (km)'),yaxis:ax('Sur → norte (km)'),zaxis:ax('Elevación (m)'),camera,aspectmode:'manual',aspectratio:{x:1,y:.73,z:.32}}},config)
+ {paper_bgcolor:bg,font:{color:ink},margin:{l:0,r:0,t:0,b:0},scene:{bgcolor:bg,xaxis:ax('Oeste → este (km)'),yaxis:ax('Sur → norte (km)'),zaxis:ax('Elevación (m)'),camera:initialCamera(),dragmode:'orbit',aspectmode:'manual',aspectratio:{x:1,y:.73,z:.32}}},{...config,scrollZoom:true})
 ]);
 const annual=window.CRISTAL_CAUDALES;
 const yearSelector=el('year');
@@ -184,8 +184,23 @@ if(annual && Object.keys(annual).length){
  el('peak').textContent='Sin datos';
 }
 
-el('reset').disabled=false;
-el('reset').onclick=()=>Plotly.relayout(terrain,{'scene.camera':camera});
+const orbit=el('terrain-orbit'),pan=el('terrain-pan'),reset=el('reset');
+for(const button of [orbit,pan,reset])button.disabled=false;
+function showMode(mode){
+ orbit.setAttribute('aria-pressed',String(mode==='orbit'||mode==='turntable'));
+ pan.setAttribute('aria-pressed',String(mode==='pan'));
+}
+function setMode(mode){
+ showMode(mode);
+ return Plotly.relayout(terrain,{'scene.dragmode':mode});
+}
+orbit.onclick=()=>setMode('orbit');
+pan.onclick=()=>setMode('pan');
+reset.onclick=()=>{
+ showMode('orbit');
+ return Plotly.relayout(terrain,{'scene.camera':initialCamera(),'scene.dragmode':'orbit'});
+};
+terrain.on('plotly_relayout',event=>{if(event['scene.dragmode'])showMode(event['scene.dragmode']);});
 });
 </script><script>window.addEventListener('load',()=>{
  const container=document.getElementById('settlement-map');
