@@ -25,10 +25,10 @@
 .map-layer-selector label{display:flex;align-items:center;gap:6px;font-size:.85rem}
 .map-layer-selector input[type=checkbox]{width:auto;accent-color:#77cbd6;margin:0}
 #map-base-layer{width:100%;padding:5px;background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:4px}
-</style></head><body><main>
+</style><style>.cristal-stack{grid-template-columns:minmax(0,1fr)}</style></head><body><main>
 <header><h1>Cuenca del río Cristal</h1><p class="lead">De la cordillera de Bolívar a la planicie de Los Ríos</p></header>
 <div class="cards"><div class="card"><span>Área de la cuenca</span><b id="area"></b></div><div class="card"><span>Tiempo de concentración estimado · HEC-HMS</span><b>6,08 h</b><small>Es el tiempo aproximado que tarda la escorrentía en llegar a la salida de la cuenca desde el punto con mayor tiempo de recorrido. La respuesta real puede variar según la intensidad de la lluvia y la humedad del suelo.</small></div><div class="card"><span>Pico diario simulado · período mostrado</span><b id="peak"></b><small id="peak-date"></small></div></div>
-<div class="layout">
+<div class="layout cristal-stack">
 <section class="panel settlement-panel"><div class="bar"><h2>Mapa del río Cristal y sus poblados</h2></div>
 <div class="settlement-layout">
 <div id="settlement-map" role="region" aria-label="Mapa con límite de cuenca, red de ríos y poblados"></div>
@@ -49,17 +49,17 @@
 </div>
 <p class="note settlement-legend"><span><i class="legend-line legend-boundary"></i> Límite de la cuenca</span><span><i class="legend-line"></i> Río Cristal y afluentes</span><span>● Poblado</span><span style="color:#ffab5c">● Prioridad de verificación</span></p>
 </section>
+<section class="panel"><div class="bar"><h2>Relieve y drenaje</h2><div class="controls"><button id="reset" disabled>Restablecer vista</button></div></div>
+<div id="terrain" class="viz" aria-label="Relieve tridimensional de la cuenca y rutas de drenaje"></div>
+<div class="legend"><span id="min"></span><span class="ramp"></span><span id="max"></span></div>
+<p class="note">Arrastra para girar y usa la rueda para acercarte. En azul, el eje aproximado del río Cristal. En celeste, los ríos y quebradas conectados al eje. En gris, los tramos cuya conexión no se pudo determinar. El punto dorado indica el extremo del cauce cartografiado, a unos 960 m en línea recta de la salida provisional.</p></section>
 <section class="panel"><div class="bar"><h2>Lluvia y caudal diario</h2><label for="year">Año <select id="year" disabled></select></label></div>
 <div class="month-filters" role="group" aria-label="Rango de meses">
  <label for="month-from">Desde <select id="month-from" disabled></select></label>
  <label for="month-to">Hasta <select id="month-to" disabled></select></label>
 </div><p id="series-cutoff" class="note" aria-live="polite"></p>
 <div id="chart" class="viz" aria-label="Gráfico de lluvia media y caudal simulado por fecha"></div>
-<p class="note">Precipitación y caudal diario de las columnas PRECIP y Total Flow de la corrida HEC-HMS. Las fechas corresponden a las registradas en la tabla del modelo.</p></section>
-<section class="panel"><div class="bar"><h2>Relieve y drenaje</h2><div class="controls"><button id="reset" disabled>Restablecer vista</button></div></div>
-<div id="terrain" class="viz" aria-label="Relieve tridimensional de la cuenca y rutas de drenaje"></div>
-<div class="legend"><span id="min"></span><span class="ramp"></span><span id="max"></span></div>
-<p class="note">Arrastra para girar y usa la rueda para acercarte. En azul, el eje aproximado del río Cristal. En celeste, los ríos y quebradas conectados al eje. En gris, los tramos cuya conexión no se pudo determinar. El punto dorado indica el extremo del cauce cartografiado, a unos 960 m en línea recta de la salida provisional.</p></section></div>
+<p class="note">Precipitación y caudal diario de las columnas PRECIP y Total Flow de la corrida HEC-HMS. Las fechas corresponden a las registradas en la tabla del modelo.</p></section></div>
 <section class="panel profile"><div class="bar"><h2>Perfil longitudinal del río Cristal</h2></div>
 <div id="profile" class="viz" aria-label="Elevación del terreno a lo largo del cauce principal"></div>
 <p class="note">Elevación del DEM a lo largo del eje cartografiado, desde aguas arriba hasta su extremo aguas abajo. Las cotas corresponden a la superficie del terreno.</p></section>
