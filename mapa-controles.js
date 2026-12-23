@@ -21,22 +21,7 @@
       reset.title = 'Volver a toda el área de estudio';
       reset.addEventListener('click', volverAlArea);
 
-      const google = document.createElement('a');
-      google.textContent = 'Google Maps ↗';
-      google.target = '_blank';
-      google.rel = 'noopener noreferrer';
-      google.title = 'Abrir esta vista de calles en Google Maps';
-      const updateGoogleLink = () => {
-        const center = map.getCenter();
-        const query = new URLSearchParams({
-          api:'1', map_action:'map', center:`${center.lat},${center.lng}`,
-          zoom:String(Math.round(map.getZoom())), basemap:'roadmap'
-        });
-        google.href = `https://www.google.com/maps/@?${query}`;
-      };
-      map.on('moveend', updateGoogleLink);
-      if (map.getZoom() !== undefined) updateGoogleLink();
-      block.append(reset, google);
+      block.append(reset);
       return block;
     };
     navigation.addTo(map);
