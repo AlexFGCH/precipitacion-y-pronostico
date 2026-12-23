@@ -20,7 +20,7 @@
 .house-icon,.legend-house{font-size:20px;line-height:25px;text-align:center;background:#143748;border:2px solid white;border-radius:7px;box-shadow:0 1px 5px #0009}
 .house-priority{background:#8a480d;border-color:#ffebad}
 .legend-house{display:inline-block;width:25px;box-shadow:none}
-.legend-line{display:inline-block;width:20px;vertical-align:middle;border-top:3px solid #31aff8}.legend-boundary{border-color:#4fd8a4;border-top-style:dashed}
+.legend-line{display:inline-block;width:20px;vertical-align:middle;border-top:3px solid #31aff8}.legend-boundary{border-color:#ef8b42}
 @media(max-width:675px){.settlement-layout{grid-template-columns:1fr}#distance-places{max-height:200px}}
 </style><style>
 .map-layer-selector{display:grid;gap:6px;margin:0 0 12px;padding:8px;border:1px solid #526873;border-radius:6px}
@@ -43,6 +43,7 @@
  <label><input type="checkbox" id="layer-relief" checked> Relieve 3D</label>
  <label><input type="checkbox" id="layer-basin" checked> Límite de la cuenca</label>
  <label><input type="checkbox" id="layer-river" checked> Río Cristal</label>
+ <label><input type="checkbox" id="layer-streams" checked> Ríos y quebradas</label>
  <label><input type="checkbox" id="layer-settlements" checked> Poblados</label>
 </fieldset>
 <h3>Poblados</h3>
@@ -53,6 +54,7 @@
 <p class="note settlement-legend"><span><i class="legend-line legend-boundary"></i> Límite de cuenca</span>
 <span><i class="legend-line"></i> Río Cristal</span>
 <span>● Poblado</span><span style="color:#ffad61">● Prioridad de verificación</span><span>Imagen © Esri y colaboradores</span></p>
+<p class="note">El DEM recortado aporta relieve dentro de la cuenca. La imagen satelital continúa hacia los alrededores.</p>
 </section>
 <section class="panel"><div class="bar"><h2>Lluvia y caudal diario</h2><label for="year">Año <select id="year" disabled></select></label></div>
 <div class="month-filters" role="group" aria-label="Rango de meses">
@@ -195,7 +197,7 @@ el('reset').onclick=()=>Plotly.relayout(terrain,{'scene.camera':camera});
 });
 </script><script>
 window.addEventListener('load',async()=>{
- const {satelliteScene:d,settlements}=JSON.parse(document.getElementById('data').textContent);
+ const {satelliteScene:d,settlements,network}=JSON.parse(document.getElementById('data').textContent);
  const el=id=>document.getElementById(id);
  const target=el('settlement-map');
  const canvas=document.createElement('canvas');
@@ -213,13 +215,19 @@ window.addEventListener('load',async()=>{
  for(let j=0;j<d.y.length-step;j+=step)for(let i=0;i<d.x.length-step;i+=step){
    const positions=[[i,j],[i+step,j],[i+step,j+step],[i,j+step]];
    const corners=positions.map(([x,y])=>[d.x[x],d.y[y],d.z[y][x]]);
-   if(corners.every(p=>p[2]===null))continue;
-   const avg=corners.reduce((v,p)=>v+(p[2]??0),0)/corners.filter(p=>p[2]!==null).length;
-   const index=positions.findIndex(([x,y])=>d.z[y][x]!==null);
-   const [x,y]=positions[index];
-   cells.push({corners:corners.map(p=>[p[0],p[1],p[2]??avg]),avg,color:d.palette[d.colors[y][x]]});
+   const valid=corners.filter(p=>p[2]!==null);
+   const avg=valid.length?valid.reduce((v,p)=>v+p[2],0)/valid.length:25;
+   const h00=corners[0][2]??avg,h10=corners[1][2]??avg;
+   const h11=corners[2][2]??avg,h01=corners[3][2]??avg;
+   const dx=(h10+h11-h00-h01)/(2000*(d.x[i+step]-d.x[i]));
+   const dy=(h00+h10-h01-h11)/(2000*(d.y[j]-d.y[j+step]));
+   const light=Math.max(.62,Math.min(1.22,1+(dx-.7*dy)*.68));
+   const color=d.palette[d.colors[j][i]];
+   const shaded=color.match(/[a-f0-9]{2}/gi).map(v=>Math.round(Math.min(255,parseInt(v,16)*light)));
+   cells.push({corners:corners.map(p=>[p[0],p[1],p[2]??avg]),avg,color,shaded:'rgb('+shaded.join(',')+')'});
  }
- let angle=-.34,tilt=.94,zoom=1,selected=-1,frame=0,targets=[];
+ const streams=network.filter(([isMain,distance])=>!isMain&&distance!==null).map(([, ,points])=>points);
+ let angle=-.12,tilt=.72,zoom=1,selected=-1,frame=0,targets=[];
  const centerX=(d.x[0]+d.x.at(-1))/2,centerY=(d.y[0]+d.y.at(-1))/2;
  const checked=id=>el(id).checked;
  function draw(){
@@ -248,15 +256,16 @@ window.addEventListener('load',async()=>{
    ctx.lineWidth=.7;
    for(const {c,v} of shapes){
      polygon(v);ctx.closePath();
-     ctx.strokeStyle=ctx.fillStyle=satellite?c.color:'hsl('+ (112-Math.min(92,c.avg/33)) +' 25% '+(35+c.avg/125)+'%)';
+     ctx.strokeStyle=ctx.fillStyle=satellite?(raised?c.shaded:c.color):'hsl('+ (112-Math.min(92,c.avg/33)) +' 25% '+(35+c.avg/125)+'%)';
      ctx.fill();ctx.stroke();
    }
    function lines(paths,color,lineWidth){
      ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineJoin='round';
      for(const path of paths){polygon(path.map(project));ctx.stroke();}
    }
-   if(checked('layer-basin'))lines(d.boundary,'#71ffbf',1.8);
-   if(checked('layer-river'))lines([d.river],'#49c9ff',2.6);
+   if(checked('layer-streams'))lines(streams,'#4d9ecb',.9);
+   if(checked('layer-river'))lines([d.river],'#44b7ff',2.7);
+   if(checked('layer-basin'))lines(d.boundary,'#ff984d',2.4);
    targets=[];
    if(checked('layer-settlements'))settlements.forEach((p,i)=>{
      const [x,y]=project([p[0],p[1],p[2]+25]);
@@ -288,8 +297,8 @@ window.addEventListener('load',async()=>{
  canvas.addEventListener('wheel',event=>{
    event.preventDefault();zoom=Math.min(3.8,Math.max(.65,zoom*Math.exp(-event.deltaY*.001)));tip.hidden=true;render();
  },{passive:false});
- for(const id of ['layer-relief','layer-basin','layer-river','layer-settlements','map-base-layer'])el(id).addEventListener('change',render);
- el('sat-view-reset').addEventListener('click',()=>{angle=-.34;tilt=.94;zoom=1;render();});
+ for(const id of ['layer-relief','layer-basin','layer-river','layer-streams','layer-settlements','map-base-layer'])el(id).addEventListener('change',render);
+ el('sat-view-reset').addEventListener('click',()=>{angle=-.12;tilt=.72;zoom=1;render();});
  new ResizeObserver(render).observe(target);
  render();
  const list=el('distance-places'),search=el('settlement-search'),entries=[];
