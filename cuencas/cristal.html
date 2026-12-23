@@ -3,7 +3,8 @@
 <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#081722;color:#e9f3f6;font-family:system-ui,sans-serif}main{max-width:1320px;margin:auto;padding:32px clamp(14px,4vw,50px)}h1{font-size:clamp(30px,6vw,55px);margin:0;letter-spacing:-.04em}h2{margin:0;font-size:21px}p{line-height:1.5;margin:0}.lead{color:#b1c6cc;margin:8px 0 24px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card,.panel{border:1px solid #294552;border-radius:15px;background:#102633}.card{padding:14px 18px}.card b{display:block;font-size:23px;color:#f0fcfe}.card span,small,.note{color:#acc4cc}.layout{display:grid;grid-template-columns:1.13fr 1fr;gap:16px}.panel{overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px}.controls{display:flex;gap:7px;flex-wrap:wrap}button{border:1px solid #4c7480;color:#e9f3f6;background:#1d3b47;padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}button:hover{background:#2b5361}button:focus-visible{outline:2px solid #66e9e6;outline-offset:3px}.viz{height:455px}.note{padding:0 16px 16px;font-size:13px}.legend{display:flex;align-items:center;gap:8px;padding:0 16px 10px;font-size:13px;color:#c5e0e6}.ramp{width:105px;height:9px;border-radius:999px;background:linear-gradient(90deg,#326353,#7d984e,#af8a55,#e9ddc1)}footer{margin-top:16px;font-size:13px;color:#acc4cc}.empty{padding:18px;color:#efbd93}@media(max-width:900px){.layout{grid-template-columns:1fr}.viz{height:410px}}@media(max-width:490px){.cards{grid-template-columns:1fr}.bar{align-items:flex-start;flex-direction:column}}
-.profile{margin-top:16px}.profile .viz{height:320px;min-height:0}.month-filters{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.month-filters label{display:flex;align-items:center;gap:6px}.month-filters select{background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:6px;padding:5px 8px}</style><script defer src="./cristal_caudales.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+.profile{margin-top:16px}.profile .viz{height:320px;min-height:0}.month-filters{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.month-filters label{display:flex;align-items:center;gap:6px}.month-filters select{background:#102633;color:#e9f3f6;border:1px solid #55717c;border-radius:6px;padding:5px 8px}</style><script defer src="./cristal_caudales.js"></script>
+<script defer src="./cristal_informe.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 .settlement-panel{grid-column:1/-1}
@@ -66,7 +67,7 @@
 <div id="terrain" class="viz" aria-label="Relieve tridimensional de la cuenca y rutas de drenaje"></div>
 <div class="legend"><span id="min"></span><span class="ramp"></span><span id="max"></span></div>
 <p class="note">Con Girar 3D, arrastra para cambiar el ángulo. Con Desplazar, arrastra para mover el encuadre en cualquier dirección. Usa la rueda para acercar o alejar. En azul, el eje aproximado del río Cristal. En celeste, los ríos y quebradas conectados al eje. En gris, los tramos cuya conexión no se pudo determinar. El punto dorado indica el extremo del cauce cartografiado, a unos 960 m en línea recta de la salida provisional.</p></section>
-<section class="panel"><div class="bar"><h2>Lluvia y caudal diario</h2><div class="controls"><button type="button" id="all-years" disabled>Toda la serie</button></div></div>
+<section class="panel"><div class="bar"><h2>Lluvia y caudal diario</h2><div class="controls"><button type="button" id="all-years" disabled>Toda la serie</button> <button type="button" id="report-pdf" disabled>Descargar informe PDF</button></div></div>
 <div class="month-filters" role="group" aria-label="Período de consulta">
  <label for="year">Año desde <select id="year" disabled></select></label>
  <label for="month-from">Mes desde <select id="month-from" disabled></select></label>
@@ -186,6 +187,26 @@ if(annual && Object.keys(annual).length){
  resetMonths();
  await showRange();
  for(const control of [yearSelector,yearTo,fromMonth,toMonth,allYears])control.disabled=false;
+ const reportButton=el('report-pdf');
+ if(window.crearInformeCristal){
+  reportButton.disabled=false;
+  reportButton.addEventListener('click',()=>{
+   if(!series.length)return;
+   const report=window.open('','_blank');
+   if(!report){window.alert('Permite las ventanas emergentes para abrir el informe.');return;}
+   report.opener=null;
+   report.document.open();
+   report.document.write(window.crearInformeCristal(
+    series,main.map((point,i)=>[distances[i],point[2]]),
+    crossSection.map(point=>[point[0],point[3]])
+   ));
+   report.document.close();
+   const printReport=()=>report.print();
+   if(report.document.readyState==='complete') printReport();
+   else report.addEventListener('load',printReport,{once:true});
+  });
+ }
+
  yearSelector.addEventListener('change',()=>{
   if(yearSelector.value>yearTo.value){
    yearTo.value=yearSelector.value;
