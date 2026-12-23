@@ -12,7 +12,7 @@
 <label id="compareBox">Año adicional<select id="compare"></select></label>
 <label id="monthBox" hidden>Mes<select id="month"></select></label>
 </div></section>
-<section class="panel" aria-labelledby="chartTitle"><div class="headrow"><h2 id="chartTitle">Precipitación acumulada por cantón</h2><button id="download" type="button">Descargar selección (CSV)</button></div>
+<section class="panel" aria-labelledby="chartTitle"><div class="headrow"><h2 id="chartTitle">Precipitación acumulada por cantón</h2><div class="headrow"><button id="downloadChart" type="button">Descargar gráfica (PNG)</button><button id="download" type="button">Descargar selección (CSV)</button></div></div>
 
 <p class="alert" id="partial" hidden>Hay períodos parciales. Diciembre de 2026 cubre del 1 al 15; los diciembres históricos corresponden a meses completos.</p>
 <div class="legend" id="legend"></div><div class="chart" id="chart"></div><p class="detail muted" id="detail" aria-live="polite">Pasa el cursor o enfoca una barra para consultar su valor.</p></section>
@@ -52,6 +52,7 @@
     return element;
   }
   let selected=[];
+  let displayedChart;
   function render() {
     const historic=byId('mode').value==='historic';
     byId('yearBox').hidden=byId('compareBox').hidden=historic;
@@ -91,6 +92,7 @@
       plot.append(svg('text',{x:left+span*(i+.5),y:290,'text-anchor':'middle',fill:'#36554c','font-size':12},historic?value:months[value-1].slice(0,3)));
     });
     const barWidth=Math.min(38,span*.82/series.length);
+    const pointsBySeries=new Map(series.map(([key])=>[key,[]]));
     selected.forEach(row=>{
       const [year,month,code,value]=row;
       const category=slots.indexOf(historic?year:month);
@@ -98,6 +100,7 @@
       const group=series.findIndex(([id])=>id===key);
       const x=left+span*(category+.5)+(group-series.length/2)*barWidth;
       const y=chartY(value);
+      pointsBySeries.get(key).push({category,x:x+Math.max(1,barWidth-1)/2,y});
       const bar=svg('g',{tabindex:0,'aria-label':label(row)});
       bar.append(svg('title',{},label(row)),svg('rect',{x,y:Math.min(y,bottom-1),width:Math.max(1,barWidth-1),height:Math.max(1,bottom-y),
         fill:paint.get(key),opacity:partial(row)?.55:1,stroke:partial(row)?'#28251a':'none','stroke-dasharray':'3 2'}));
@@ -105,7 +108,24 @@
       bar.addEventListener('focus',describe);bar.addEventListener('mouseenter',describe);
       plot.append(bar);
     });
+    for(const [key,points] of pointsBySeries){
+      if(!points.length)continue;
+      const path=points.map((point,i)=>{
+        const command=i>0&&points[i-1].category+1===point.category?'L':'M';
+        return `${command}${point.x},${point.y}`;
+      }).join(' ');
+      const line=svg('g',{'pointer-events':'none','aria-hidden':'true'});
+      const stroke={d:path,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'};
+      line.append(svg('path',{...stroke,stroke:'#fff','stroke-width':5}),
+        svg('path',{...stroke,stroke:paint.get(key),'stroke-width':2.6}));
+      for(const {x,y} of points){
+        line.append(svg('circle',{cx:x,cy:y,r:historic?2.2:3,fill:paint.get(key),stroke:'#fff','stroke-width':1.3}));
+      }
+      plot.append(line);
+    }
     byId('chart').replaceChildren(plot);
+    displayedChart={plot,series,paint,partial:selected.some(partial)};
+    byId('downloadChart').disabled=!selected.length;
     byId('summary').textContent=`Ver tabla · ${selected.length} registros`;
     byId('rows').replaceChildren(...selected.map(row=>{
       const tr=document.createElement('tr');
@@ -120,6 +140,55 @@
     byId('download').disabled=!selected.length;
   }
   for(const id of ['mode','canton','other','year','compare','month'])byId(id).addEventListener('change',render);
+  byId('downloadChart').addEventListener('click',async()=>{
+    if(!selected.length)return;
+    const button=byId('downloadChart');
+    button.disabled=true;
+    const {plot,series,paint,partial:hasPartial}=displayedChart;
+    const title=byId('chartTitle').textContent;
+    const height=395+series.length*22+(hasPartial?24:0);
+    const artwork=svg('svg',{width:1000,height,viewBox:`0 0 1000 ${height}`,'font-family':'Arial, sans-serif'});
+    const content=plot.cloneNode(true);
+    content.setAttribute('y',73+series.length*22);
+    content.setAttribute('width',1000);
+    content.setAttribute('height',315);
+    artwork.append(svg('rect',{width:1000,height,fill:'#fff'}),
+      svg('text',{x:32,y:33,'font-size':22,'font-weight':700,fill:'#19372f'},title),
+      svg('text',{x:32,y:56,'font-size':13,fill:'#45645a'},'CHIRPS v2 · Los Ríos · Barras y línea de variación'));
+    series.forEach(([key,name],i)=>{
+      const y=78+i*22;
+      artwork.append(svg('circle',{cx:37,cy:y-4,r:5,fill:paint.get(key)}),
+        svg('text',{x:50,y,'font-size':13,fill:'#19372f'},name));
+    });
+    artwork.append(content);
+    if(hasPartial)artwork.append(svg('text',{x:32,y:height-14,'font-size':12,fill:'#69450a'},
+      'Contorno punteado: diciembre de 2026 parcial, del 1 al 15.'));
+    const source=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(artwork)],{type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image=new Image();
+      image.src=source;
+      await image.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=2000;
+      canvas.height=height*2;
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      const png=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG vacío')),'image/png'));
+      const url=URL.createObjectURL(png);
+      const link=document.createElement('a');
+      link.href=url;
+      link.download='CHIRPS_Los_Rios_grafica.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+    } catch(error) {
+      console.error(error);
+      window.alert('No se pudo descargar la gráfica. Inténtalo de nuevo.');
+    } finally {
+      URL.revokeObjectURL(source);
+      button.disabled=!selected.length;
+    }
+  });
   byId('download').addEventListener('click',()=>{
     const csv=[['ANIO','MES','DPA_CANTON','CANTON','SUM','DIAS','ESTADO'],
       ...selected.map(([year,month,code,value,days,status])=>[year,month,code,name(code),value,days,status])]
