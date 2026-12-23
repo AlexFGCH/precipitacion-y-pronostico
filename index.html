@@ -143,9 +143,9 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .hydrology-basin-button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:white;color:#203a30;border:0;border-bottom:1px solid #dee8e1;padding:10px 8px;cursor:pointer}
 .hydrology-basin-button:hover,.hydrology-basin-button[aria-pressed="true"]{background:#e4f1e8;color:#143f2a}
 .hydrology-basin-button:focus-visible{outline:2px solid #236950;outline-offset:-2px}
-</style><style>.multianual-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;color:#164c3e;text-decoration:none;font-weight:700;background:#edf5ef;border:1px solid #b8d3c2;border-radius:4px}.multianual-link:hover{background:#d9eee2}</style></head><body>
+</style><style>#multianualPanel[hidden]{display:none}#multianualFrame{display:block;width:100%;height:820px;border:0}</style></head><body>
 <header class="encabezado-institucional"><div class="encabezado-texto"><h1>Monitor de precipitación y pronósticos</h1> <small style="display:block;margin-bottom:10px">PROVINCIA DE LOS RÍOS Y CANTONES ALEDAÑOS · ECUADOR</small><p class="institucion">Prefectura de Los Ríos</p><p class="direccion">Dirección de Gestión de Riego, Drenaje y Dragado</p><p class="autor-institucional">Desarrollado por Ing. Agr. Alex Guamán</p></div><img class="marca-prefectura" src="assets/prefectura-mapa.png" alt="Prefectura de Los Ríos" width="292" height="118"></header>
-<main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button><button type="button" id="tabSatellite" role="tab" aria-selected="false" aria-controls="satellitePanel" tabindex="-1">Satélite GOES-19</button><button type="button" id="tabStations" role="tab" aria-selected="false" aria-controls="stationsPanel" tabindex="-1">Estaciones INAMHI</button><button type="button" id="tabHydrology" role="tab" aria-selected="false" aria-controls="hydrologyPanel" tabindex="-1">Monitoreo hidrológico</button><a class="multianual-link" href="./multianual/">Análisis multianual</a></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
+<main><nav class="product-tabs" role="tablist" aria-label="Tipo de información"><button type="button" id="tabObserved" role="tab" aria-selected="true" aria-controls="observedField" tabindex="0">Precipitación</button><button type="button" id="tabForecast" role="tab" aria-selected="false" aria-controls="forecastField" tabindex="-1">Pronóstico</button><button type="button" id="tabSatellite" role="tab" aria-selected="false" aria-controls="satellitePanel" tabindex="-1">Satélite GOES-19</button><button type="button" id="tabStations" role="tab" aria-selected="false" aria-controls="stationsPanel" tabindex="-1">Estaciones INAMHI</button><button type="button" id="tabHydrology" role="tab" aria-selected="false" aria-controls="hydrologyPanel" tabindex="-1">Monitoreo hidrológico</button><button type="button" id="tabMultianual" role="tab" aria-selected="false" aria-controls="multianualPanel" tabindex="-1">Análisis multianual</button></nav><div class="notice" id="weatherStatus" role="status"><strong>Cargando información.</strong> Consultando las fuentes de precipitación y pronóstico disponibles.</div>
 <details class="coverage" id="coverageDetails"><summary><span class="coverage-title" id="coverageSummary">Cobertura territorial</span><span class="coverage-action">Ver detalle</span></summary><section class="stats" aria-label="Cobertura territorial"><div class="stat"><b>68</b><span>Unidades territoriales</span></div><div class="stat"><b>13</b><span>Cantones de Los Ríos</span></div><div class="stat"><b>7</b><span>Cantones de Bolívar</span></div></section></details>
 <div class="layout"><aside class="panel sidebar"><h2>Consulta territorial</h2><div class="filter-field" data-field="observedSource" id="observedField"><label for="observedSource">Precipitación estimada</label><select id="observedSource"><option value="" disabled>Seleccionar estimación…</option><option value="imerg" selected>NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option></select></div><div class="filter-field is-source-hidden" data-field="forecastSource" id="forecastField"><label for="forecastSource">Pronóstico</label><select id="forecastSource"><option value="" selected disabled>Seleccionar pronóstico…</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select></div><p class="source-help" id="sourceHelp">Elige la fuente y el período que deseas consultar.</p><select id="source" hidden aria-hidden="true"><option value="imerg">NASA GPM IMERG Early</option><option value="pdir">PDIR-Now CHRS</option><option value="chirps">CHIRPS v3 SAT</option><option value="ecmwf">ECMWF IFS · 5 días</option><option value="wrf">WRF · INAMHI</option></select><div class="filter-field" data-field="date"><label id="dateLabel" for="date">Fecha final del acumulado (07h00)</label><select id="date"><option value="">Cargando disponibilidad…</option></select></div><div class="filter-field" data-field="province"><label for="province">Provincia</label><select id="province"><option value="">Todas las provincias</option></select></div><div class="filter-field" data-field="search"><label for="search">Buscar cantón</label><input id="search" type="search" placeholder="Nombre o código del cantón" value="" autocomplete="off"></div>
 
@@ -165,6 +165,10 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 </aside>
 </div>
 <p class="hydrology-legend"><span>━━</span> Límites de Los Ríos y Bolívar · Límites cantonales de referencia</p>
+</section>
+<section id="multianualPanel" role="tabpanel" aria-labelledby="tabMultianual" hidden>
+<h2>Análisis multianual de precipitación</h2>
+<iframe id="multianualFrame" title="Comparación multianual CHIRPS de Los Ríos"></iframe>
 </section>
 <section id="satellitePanel" hidden aria-labelledby="satelliteTitle">
 <h2 id="satelliteTitle">Monitoreo satelital GOES-19</h2>
@@ -813,7 +817,7 @@ filter(false);map.fitBounds(allBounds,{padding:[15,15]});
  play.addEventListener('click',togglePlay);document.getElementById('satSpeed').addEventListener('change',schedulePlay);
  document.getElementById('satPrevious').addEventListener('click',()=>{pause();step(-1)});document.getElementById('satNext').addEventListener('click',()=>{pause();step(1)});
  timeline.addEventListener('input',()=>{pause();showFrame(Number(timeline.value))});
- const tabs=[...originalTabs,tab,document.getElementById('tabStations'),document.getElementById('tabHydrology')];document.querySelector('.product-tabs').addEventListener('keydown',e=>{
+ const tabs=[...originalTabs,tab,document.getElementById('tabStations'),document.getElementById('tabHydrology'),document.getElementById('tabMultianual')];document.querySelector('.product-tabs').addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();const i=tabs.indexOf(document.activeElement);
   const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;tabs[j].focus();tabs[j].click();
  },true);
@@ -1033,5 +1037,60 @@ $('stSearch').addEventListener('input',renderList);$('stRainOnly').addEventListe
      button.tabIndex=button===tab?0:-1;
    });
  });
+})();
+</script>
+<script>
+(() => {
+  const nav = document.querySelector('.product-tabs');
+  const tab = document.getElementById('tabMultianual');
+  const panel = document.getElementById('multianualPanel');
+  const frame = document.getElementById('multianualFrame');
+  const tabs = [...nav.querySelectorAll('[role="tab"]')];
+  const weather = ['weatherStatus', 'coverageDetails', 'details']
+    .map(id => document.getElementById(id)).concat(document.querySelector('.layout')).filter(Boolean);
+
+  function resizeFrame() {
+    const body = frame.contentDocument?.body;
+    if (body && !panel.hidden) {
+      frame.style.height = Math.ceil(body.getBoundingClientRect().height) + 'px';
+    }
+  }
+
+  let observer;
+  frame.addEventListener('load', () => {
+    if (!frame.hasAttribute('src')) return;
+    const doc = frame.contentDocument;
+    if (!doc?.body) return;
+    const header = doc.querySelector('header');
+    if (header) header.hidden = true;
+    observer?.disconnect();
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(resizeFrame);
+      observer.observe(doc.body);
+    }
+    resizeFrame();
+  });
+
+  nav.addEventListener('click', event => {
+    const chosen = event.target.closest('[role="tab"]');
+    if (panel.hidden || !chosen || chosen === tab) return;
+    panel.hidden = true;
+    weather.forEach(section => { section.hidden = false; });
+    tab.setAttribute('aria-selected', 'false');
+    tab.tabIndex = -1;
+  }, true);
+
+  tab.addEventListener('click', () => {
+    if (!panel.hidden) return;
+    document.getElementById('tabObserved').click();
+    weather.forEach(section => { section.hidden = true; });
+    panel.hidden = false;
+    tabs.forEach(button => {
+      button.setAttribute('aria-selected', String(button === tab));
+      button.tabIndex = button === tab ? 0 : -1;
+    });
+    if (!frame.hasAttribute('src')) frame.src = './multianual/';
+    else resizeFrame();
+  });
 })();
 </script></body></html>
